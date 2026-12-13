@@ -13,77 +13,139 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Juntos</title>
 <style>
-  :root { --pink:#ff4f8b; --violet:#7c4dff; --bg:#100d18; --card:#1b1627; --card2:#28213a; --muted:#a096b9; --good:#50dc8c; --warn:#ffc446; }
+  :root { --pink:#ff4f8b; --violet:#7c4dff; --bg:#100d18; --card:#1b1627; --card2:#28213a; --muted:#a096b9; --good:#50dc8c; --warn:#ffc446; --red:#e53935; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; height:100%; background:var(--bg); color:#fff; font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  html,body { margin:0; height:100%; background:var(--bg); color:#fff; font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
   body { padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
   .hidden { display:none !important; }
-  button, .btn { font:inherit; color:#fff; border:0; border-radius:14px; padding:12px 14px; background:var(--card2); cursor:pointer; text-decoration:none; display:inline-block; text-align:center; }
-  button:active { transform:scale(.97); }
-  input { font:inherit; color:#fff; background:#0c0a13; border:1px solid #33294a; border-radius:12px; padding:12px; width:100%; }
-  .pink { background:var(--pink); font-weight:700; } .violet { background:var(--violet); font-weight:700; }
-  .muted { color:var(--muted); } .small { font-size:13px; }
-  .card { background:var(--card); border:1px solid #30274a; border-radius:18px; padding:14px; margin:10px 12px; }
-  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  button, .btn { font:inherit; color:#fff; border:0; border-radius:12px; padding:10px 13px; background:var(--card2); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:600; }
+  button:active, .btn:active { transform:scale(.97); }
+  input { font:inherit; color:#fff; background:#0c0a13; border:1px solid #352b4f; border-radius:12px; padding:11px 12px; width:100%; outline:none; }
+  input:focus { border-color:var(--pink); }
+  .pink { background:var(--pink); font-weight:700; }
+  .violet { background:var(--violet); font-weight:700; }
+  .good { background:#239c5a; font-weight:700; }
+  .danger { background:var(--red); font-weight:700; }
+  .muted { color:var(--muted); }
+  .small { font-size:13px; }
+  .card { background:var(--card); border:1px solid #30274a; border-radius:16px; padding:12px; margin:10px 12px; }
+  .row { display:flex; gap:8px; }
+  .row > * { flex:1; min-width:0; }
+
   /* Join */
-  #join { min-height:100%; display:flex; flex-direction:column; justify-content:center; padding:20px; max-width:520px; margin:0 auto;
-          background:linear-gradient(135deg,#2c1242,#100d18 55%,#3e0e2c); }
-  .logo { font-size:44px; font-weight:800; text-align:center; margin:0; } .logo span { color:var(--pink); }
-  #join label { display:block; margin:14px 0 6px; color:var(--muted); }
-  #join button { width:100%; margin-top:12px; padding:15px; font-size:18px; }
+  #join { min-height:100%; display:flex; flex-direction:column; justify-content:center; padding:22px; max-width:500px; margin:0 auto;
+          background:radial-gradient(circle at 15% 15%, #381456 0%, #100d18 55%, #3d0f2b 100%); }
+  .logo { font-size:44px; font-weight:800; text-align:center; margin:0 0 6px; letter-spacing:-.02em; }
+  .logo span { color:var(--pink); }
+  #join label { display:block; margin:14px 0 6px; color:var(--muted); font-size:14px; }
+  #join button { width:100%; margin-top:12px; padding:14px; font-size:17px; }
+
   /* Room */
   #room { display:flex; flex-direction:column; min-height:100%; }
-  header { display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--card); position:sticky; top:0; z-index:3; }
+  header { display:flex; align-items:center; gap:6px; padding:8px 10px; background:var(--card); border-bottom:1px solid #2a2240; position:sticky; top:0; z-index:5; }
   header .grow { flex:1; min-width:0; }
-  .dot { width:10px; height:10px; border-radius:50%; background:var(--warn); display:inline-block; margin-right:6px; }
+  header .iconbtn { padding:8px 11px; font-size:16px; }
+  header .iconbtn.on { background:var(--good); color:#0b1710; }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--warn); display:inline-block; margin-right:5px; }
   .dot.on { background:var(--good); }
   #partner { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  /* In-app Call Strip */
+  #callbar { margin:8px 12px 0; background:#1e1730; border:1px solid #3f3166; border-radius:14px; padding:10px; }
+  .call-ring { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .call-ring .grow { flex:1; font-weight:700; }
+  .call-videos { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .call-tile { position:relative; flex:1; aspect-ratio:16/10; max-height:180px; background:#0b0912; border-radius:12px; overflow:hidden; display:flex; align-items:center; justify-content:center; border:1px solid #342952; }
+  .call-tile.self { flex:0 0 34%; max-width:150px; }
+  .call-tile video { width:100%; height:100%; object-fit:cover; }
+  .call-tile.self video { transform:scaleX(-1); }
+  .call-tile .tag { position:absolute; left:6px; bottom:6px; font-size:11px; background:rgba(16,13,24,.72); padding:2px 7px; border-radius:8px; }
+  .call-tile .avatar { font-size:32px; }
+  .call-ctrls { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+  .call-ctrls button { padding:8px 10px; font-size:14px; }
+  .call-ctrls .grow { flex:1; }
+  .call-jitsi { font-size:12px; color:var(--muted); text-decoration:underline; background:none; padding:4px; font-weight:400; }
+
+  /* Stage (Cinema Screen) */
   #stage { margin:10px 12px 0; }
-  #screen { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:14px; overflow:hidden; }
-  #screen iframe, #screen video { position:absolute; inset:0; width:100%; height:100%; border:0; }
-  #screenNote { font-size:13px; color:var(--muted); margin-top:6px; }
-  .clock { text-align:center; }
-  #state { font-weight:700; letter-spacing:.06em; font-size:13px; }
-  #time { font-size:56px; font-weight:800; font-variant-numeric:tabular-nums; margin:0 0 8px; }
-  #toggle { flex:1.6; font-size:20px; }
-  .services { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
-  .services a { font-size:14px; font-weight:700; padding:12px 6px; border-radius:12px; color:#fff; text-decoration:none; text-align:center; }
-  #pick { margin-top:10px; }
+  #screen { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:16px; overflow:hidden; border:1px solid #33294d; }
+  #screen.empty { aspect-ratio:auto; background:linear-gradient(145deg,#2a1242 0%,#151023 58%,#3b0f2c 100%); }
+  #screen.empty #player, #screen:not(.empty) #empty { display:none; }
+  #empty { padding:18px 16px; display:flex; flex-direction:column; gap:10px; }
+  .bigq { font-size:21px; font-weight:800; letter-spacing:-.01em; }
+  .quick { display:flex; gap:8px; flex-wrap:wrap; }
+  .quick > * { flex:1 1 130px; }
+  .demo-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:2px; }
+  .linkish { background:none; color:var(--pink); padding:2px 0; font-size:13px; text-decoration:underline; font-weight:600; }
+  #screen iframe, #screen video { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; }
+
+  /* Slim Player Bar (ONLY shown while a video is loaded) */
+  #bar { display:flex; align-items:center; gap:6px; margin-top:8px; background:var(--card); border:1px solid #2e2547; border-radius:14px; padding:6px 8px; }
+  #bar button { padding:8px 11px; font-size:15px; border-radius:10px; }
+  #toggle { min-width:52px; }
+  .bartime { flex:1; text-align:center; line-height:1.15; min-width:74px; }
+  #time { font-size:17px; font-weight:800; font-variant-numeric:tabular-nums; }
+  #state { font-weight:700; letter-spacing:.04em; font-size:10px; }
+  #screenNote { font-size:12px; color:var(--muted); margin-top:6px; padding:0 2px; }
+
+  /* Screen Share Live Bar */
+  #liveBar { display:flex; align-items:center; gap:8px; margin-top:8px; background:#231838; border:1px solid #493478; border-radius:14px; padding:8px 10px; }
+  #liveBar .grow { flex:1; font-size:13px; font-weight:600; }
+
+  /* Collapsible Streaming Services Card */
+  details.card { padding:0; overflow:hidden; }
+  details.card > summary { list-style:none; cursor:pointer; padding:12px 14px; font-weight:700; display:flex; align-items:center; justify-content:space-between; }
+  details.card > summary::-webkit-details-marker { display:none; }
+  details.card > summary::after { content:"▾"; color:var(--muted); transition:transform .15s; }
+  details.card[open] > summary::after { transform:rotate(180deg); }
+  .drawer-body { padding:0 14px 14px; display:flex; flex-direction:column; gap:10px; }
+  .services { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .services a { font-size:13px; font-weight:700; padding:11px 6px; border-radius:11px; color:#fff; text-decoration:none; text-align:center; }
+
+  /* Optional Manual Sync Bar (ONLY shown if user chooses external Netflix/Prime/Disney+ app) */
+  #manualSync { background:#181326; border:1px solid #3b2d5c; border-radius:14px; padding:12px; text-align:center; }
+  #mTime { font-size:32px; font-weight:800; font-variant-numeric:tabular-nums; margin:2px 0 8px; }
   #watching .title { font-weight:700; margin:4px 0 8px; }
-  #chatbox { display:flex; flex-direction:column; margin:0 12px 10px; min-height:260px; flex:1; }
-  #log { flex:1; overflow-y:auto; max-height:45vh; padding:4px 0; -webkit-user-select:text; user-select:text; }
-  .msg { max-width:80%; margin:6px 0; padding:8px 12px; border-radius:14px; background:var(--card2); word-wrap:break-word; }
+
+  /* Chat */
+  #chatbox { display:flex; flex-direction:column; margin:8px 12px 12px; min-height:220px; flex:1; background:var(--card); border:1px solid #2d2444; border-radius:16px; padding:10px; }
+  #log { flex:1; overflow-y:auto; max-height:40vh; padding:2px 2px; -webkit-user-select:text; user-select:text; }
+  .msg { max-width:82%; margin:5px 0; padding:8px 11px; border-radius:13px; background:var(--card2); word-wrap:break-word; }
   .msg.me { margin-left:auto; background:#782a5a; }
-  .msg b { display:block; color:var(--pink); font-size:12px; }
-  .sys { color:var(--muted); font-style:italic; font-size:13px; margin:6px 0; }
-  .invite { background:#3c1834; border-radius:14px; padding:10px; margin:6px 0; }
-  .invite .btn { margin-top:6px; padding:8px 12px; }
-  .reactions { display:flex; justify-content:space-between; padding:6px 0; }
-  .reactions button { background:none; font-size:24px; padding:4px; }
-  #fx { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:7; }
-  .float { position:absolute; bottom:120px; font-size:42px; animation:up 2.4s ease-out forwards; }
+  .msg b { display:block; color:var(--pink); font-size:11px; margin-bottom:1px; }
+  .sys { color:var(--muted); font-style:italic; font-size:12px; margin:6px 2px; }
+  .invite { background:#381834; border:1px solid #632859; border-radius:13px; padding:10px; margin:6px 0; font-size:14px; }
+  .invite .btn { margin-top:7px; padding:8px 12px; }
+  .reactions { display:flex; justify-content:space-between; padding:6px 2px 4px; border-top:1px solid #2a2140; margin-top:6px; }
+  .reactions button { background:none; font-size:22px; padding:4px; }
+
+  /* Effects & Overlays */
+  #fx { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:10; }
+  .float { position:absolute; bottom:100px; font-size:40px; animation:up 2.3s ease-out forwards; }
   @keyframes up { to { transform:translateY(-55vh) scale(1.4); opacity:0; } }
-  #banner { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 70px); transform:translateX(-50%); background:var(--violet);
-            padding:10px 18px; border-radius:22px; font-weight:700; max-width:92%; text-align:center; z-index:8; }
+  #banner { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 60px); transform:translateX(-50%); background:var(--violet);
+            padding:9px 16px; border-radius:20px; font-weight:700; font-size:14px; max-width:92%; text-align:center; z-index:11; box-shadow:0 6px 24px rgba(0,0,0,.45); }
   .overlay { position:fixed; inset:0; background:rgba(10,8,16,.88); display:flex; flex-direction:column; align-items:center; justify-content:center;
-             z-index:9; text-align:center; padding:24px; }
-  #cdn { font-size:160px; font-weight:800; color:var(--pink); line-height:1; }
-  #alertText { font-size:28px; font-weight:800; margin:10px 0; }
+             z-index:12; text-align:center; padding:24px; }
+  #cdn { font-size:150px; font-weight:800; color:var(--pink); line-height:1; }
+  #alertText { font-size:26px; font-weight:800; margin:10px 0; }
   #alert button { margin-top:18px; padding:14px 30px; font-size:18px; }
-  /* Tablet / big phone sideways: video and chat side by side */
-  @media (min-width: 900px) {
-    #room { display:grid; grid-template-columns: minmax(0,1fr) 380px; grid-template-rows:auto 1fr; height:100%; }
+
+  /* Tablet / iPad / Desktop: Cinema + Call on the left, Chat on the right */
+  @media (min-width: 880px) {
+    #room { display:grid; grid-template-columns: minmax(0,1fr) 360px; grid-template-rows:auto 1fr; height:100%; overflow:hidden; }
     header { grid-column:1 / 3; }
-    #main { overflow-y:auto; }
-    #chatbox { margin:10px 12px; }
+    #main { overflow-y:auto; padding-bottom:16px; }
+    #chatbox { margin:10px 12px 12px 0; min-height:0; }
     #log { max-height:none; }
   }
 </style>
 </head>
 <body>
+
 <section id="join">
   <p class="logo">▶<span>▶</span> Juntos</p>
-  <p class="muted" style="text-align:center">Vean juntos a distancia, cada quien con su cuenta. Funciona en iPhone, iPad, Android y computadora.</p>
+  <p class="muted" style="text-align:center;margin-top:0">Vean videos juntos sincronizados con chat y videollamada dentro de la app. Funciona en iPhone, iPad, Android y computadora.</p>
   <label for="name">Tu nombre</label>
   <input id="name" maxlength="24" placeholder="Ej. Ana" autocomplete="nickname">
   <label for="code">Código de la sala</label>
@@ -91,48 +153,126 @@
   <button class="pink" id="enter">Entrar a la sala</button>
   <button id="create">✨ Crear sala nueva</button>
   <p class="small" id="joinerr" style="color:var(--warn)"></p>
-  <p class="muted small">Tip: en iPhone/iPad toca Compartir → «Agregar a inicio»; en Android, menú ⋮ → «Agregar a pantalla principal». Queda como una app.</p>
+  <p class="muted small">Tip: en iPhone/iPad toca Compartir → «Agregar a inicio»; en Android, menú ⋮ → «Agregar a pantalla principal».</p>
 </section>
 
 <section id="room" class="hidden">
   <header>
     <div class="grow">
-      <div><b id="roomcode"></b> <button id="copy" style="padding:2px 8px;font-size:14px">📋</button></div>
+      <div style="display:flex;align-items:center;gap:6px"><b id="roomcode"></b> <button id="copy" style="padding:3px 8px;font-size:13px" title="Copiar enlace de la sala">📋</button></div>
       <div class="small muted"><span class="dot" id="dot"></span><span id="partner">Conectando…</span></div>
     </div>
-    <button class="pink" id="call">📹</button>
-    <button id="leave">Salir</button>
+    <button class="iconbtn" id="voiceBtn" title="Llamada de voz aquí dentro">🎙️</button>
+    <button class="iconbtn pink" id="videoBtn" title="Videollamada aquí dentro">📹</button>
+    <button class="iconbtn" id="leave">Salir</button>
   </header>
 
   <div id="main">
-    <div id="stage" class="hidden">
-      <div id="screen"><div id="yt"></div></div>
-      <div id="screenNote">Se sincroniza solo: si uno pausa o adelanta, al otro también. <a href="#" id="closePlayer" style="color:var(--muted)">Cerrar video</a></div>
+    <!-- Built-in WebRTC Voice / Video Call -->
+    <div id="callbar" class="hidden">
+      <div id="callRing" class="call-ring hidden">
+        <div class="grow" id="callRingText">📹 Tu pareja te está llamando…</div>
+        <button class="good" id="callAccept">✅ Contestar</button>
+        <button class="danger" id="callReject">✕</button>
+      </div>
+      <div id="callActive" class="hidden">
+        <div class="call-videos" id="callVideos">
+          <div class="call-tile" id="remoteTile">
+            <div class="avatar" id="remoteAvatar">💞</div>
+            <video id="remoteVid" autoplay playsinline></video>
+            <span class="tag" id="remoteTag">Pareja</span>
+          </div>
+          <div class="call-tile self" id="localTile">
+            <div class="avatar" id="localAvatar">🎙️</div>
+            <video id="localVid" autoplay muted playsinline></video>
+            <span class="tag">Tú</span>
+          </div>
+        </div>
+        <div class="call-ctrls">
+          <button id="muteMic" title="Silenciar micrófono">🎙️</button>
+          <button id="toggleCam" title="Encender/apagar cámara">📷</button>
+          <button id="flipCam" class="hidden" title="Cambiar cámara">🔄</button>
+          <span class="grow small muted" id="callStatus">Conectando…</span>
+          <button class="call-jitsi" id="jitsiFallback" title="Abrir sala externa en Jitsi">Usar Jitsi</button>
+          <button class="danger" id="callHangup">📞 Colgar</button>
+        </div>
+      </div>
     </div>
 
-    <div class="card clock">
-      <div id="state" class="muted">⏸ EN PAUSA</div>
-      <div id="time">00:00</div>
-      <div class="row">
-        <button id="back">⏪ 10 s</button>
-        <button id="toggle" class="pink">▶ Play</button>
-        <button id="fwd">10 s ⏩</button>
+    <!-- Cinema Video Stage (NO timer shown by default!) -->
+    <div id="stage">
+      <div id="screen" class="empty">
+        <div id="empty">
+          <div class="bigq">🍿 Ver juntos aquí dentro</div>
+          <div class="small muted">Pega un enlace de <b>YouTube, Vimeo, Twitch, Dailymotion</b> o un video directo. Ambos ven lo mismo aquí dentro y play/pausa se sincronizan solos.</div>
+          <div class="row">
+            <input id="link" placeholder="Pega enlace de YouTube, Vimeo, Twitch…" style="flex:3">
+            <button class="pink" id="share">▶ Ver</button>
+          </div>
+          <div class="quick">
+            <button id="paste">📋 Pegar enlace</button>
+            <a class="btn" id="ytsearch" href="https://m.youtube.com/" target="_blank" rel="noopener" style="background:#d91818">🔎 YouTube</a>
+            <button id="shareScreenBtn" class="violet hidden" title="Transmite una pestaña o ventana en vivo a tu pareja">🖥 Compartir pantalla</button>
+          </div>
+          <div class="demo-row">
+            <span class="small muted">En YouTube: Compartir → Copiar enlace → «Pegar enlace».</span>
+            <button class="linkish" id="tryDemo">Probar con un video</button>
+          </div>
+        </div>
+        <div id="player"><div id="yt"></div></div>
       </div>
-      <div class="row" style="margin-top:8px">
-        <button id="cd" class="violet">🎬 3-2-1 juntos</button>
-        <button id="goto">Ir a…</button>
-        <button id="match">¿Parejos?</button>
+
+      <!-- Compact video sync bar (ONLY visible while a synced video is loaded) -->
+      <div id="bar" class="hidden">
+        <button id="back" title="Atrás 10 s">⏪</button>
+        <button id="toggle" class="pink" title="Play / Pausa">▶</button>
+        <button id="fwd" title="Adelante 10 s">⏩</button>
+        <div class="bartime">
+          <div id="time">00:00</div>
+          <div id="state" class="muted">EN PAUSA</div>
+        </div>
+        <button id="resync" title="Volver a sincronizar ahora">🔄</button>
+        <button id="closePlayer" title="Elegir otro video">✕</button>
       </div>
+
+      <!-- Live Screen Share bar (ONLY visible while streaming a screen/tab via WebRTC) -->
+      <div id="liveBar" class="hidden">
+        <span class="grow" id="liveText">🖥 Pantalla en vivo</span>
+        <button id="unmuteLive" class="pink hidden">🔊 Activar sonido</button>
+        <button id="stopLive" class="danger">Detener</button>
+      </div>
+
+      <div id="screenNote" class="hidden"></div>
     </div>
 
     <div class="card hidden" id="watching"></div>
 
-    <div class="card">
-      <b>¿Qué vemos?</b>
-      <div class="small muted">YouTube y enlaces de video se ven aquí dentro, sincronizados. Netflix, Prime, Disney+ y Max se abren en la app de cada uno (en celulares no dejan verse dentro de otra app).</div>
-      <div class="row" id="pick"><input id="link" placeholder="Pega un enlace (YouTube, Netflix…)" style="flex:3"><button class="violet" id="share">Ver juntos</button></div>
-      <div class="services" id="services"></div>
-    </div>
+    <!-- Collapsible Netflix / Prime / Disney+ / Max section -->
+    <details class="card" id="streamingDrawer">
+      <summary>🎬 Netflix, Prime Video, Disney+, Max…</summary>
+      <div class="drawer-body">
+        <div class="small muted">
+          <b>En computadora:</b> usa la app de escritorio Juntos o la extensión de Chrome/Edge para abrir tu cuenta y sincronizar automáticamente.<br>
+          <b>En iPhone, iPad y Android:</b> Netflix, Prime, Disney+ y Max bloquean reproducirse dentro de cualquier página web. Si quieren verlos desde el teléfono, abran su app y activen el aviso sincronizado opcional abajo.
+        </div>
+        <div class="services" id="services"></div>
+        <button id="openManualBtn" style="width:100%">Abrir barra de aviso 3-2-1 para app externa</button>
+        <div id="manualSync" class="hidden">
+          <div class="small muted" id="mState">EN PAUSA</div>
+          <div id="mTime">00:00</div>
+          <div class="row">
+            <button id="mBack">⏪ 10 s</button>
+            <button id="mToggle" class="pink">▶ Play</button>
+            <button id="mFwd">10 s ⏩</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button id="cd" class="violet">🎬 3-2-1</button>
+            <button id="goto">Ir a…</button>
+            <button id="match">¿Parejos?</button>
+          </div>
+        </div>
+      </div>
+    </details>
   </div>
 
   <div id="chatbox">
@@ -141,6 +281,7 @@
     <div class="row"><input id="msg" placeholder="Escribe un mensaje…" maxlength="500" style="flex:3"><button class="violet" id="send">Enviar</button></div>
   </div>
 </section>
+
 <div id="fx"></div>
 <div id="banner" class="hidden"></div>
 <div id="countdown" class="overlay hidden"><div id="cdn">3</div><p>Al llegar a cero, ¡play!</p></div>
@@ -301,10 +442,9 @@ function send(msg) {
 }
 setInterval(() => { if (R.ws && R.up) R.ws.send(new Uint8Array([0xc0, 0])); }, 20000);
 setInterval(() => { if (R.up) send({ t: "Ping", t0: nowMs() }); }, 4000);
-// Phones drop sockets in the background: reconnect as soon as the page is visible again.
 document.addEventListener("visibilitychange", () => { if (!document.hidden && R.code && !R.ws) connect(); });
 
-// ---------------------------------------------------------------- room logic (same rules as the desktop app)
+// ---------------------------------------------------------------- room logic (same rules as desktop app)
 const $ = (id) => document.getElementById(id);
 const fmt = (ms) => { const s = Math.floor(Math.max(0, ms) / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
   return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(x).padStart(2, "0"); };
@@ -315,11 +455,10 @@ function parseTime(t) { const parts = (t || "").trim().split(/[:. ]+/).filter(Bo
 const SERVICES = [
   ["Netflix", "https://www.netflix.com/", "#e50914", "netflix."], ["Prime Video", "https://www.primevideo.com/", "#00a8e1", "primevideo."],
   ["Disney+", "https://www.disneyplus.com/", "#1e46d2", "disneyplus."], ["Max", "https://play.max.com/", "#5a3cff", "max.com"],
-  ["YouTube", "https://www.youtube.com/", "#eb1414", "youtu"], ["Crunchyroll", "https://www.crunchyroll.com/", "#f47521", "crunchyroll."],
+  ["Apple TV+", "https://tv.apple.com/", "#555562", "tv.apple."], ["Crunchyroll", "https://www.crunchyroll.com/", "#f47521", "crunchyroll."],
 ];
-const serviceFor = (u) => { try { const h = new URL(u).host; const s = SERVICES.find((x) => h.includes(x[3])); return s ? s[0] : (h.includes("amazon.") ? "Prime Video" : ""); } catch (e) { return ""; } };
+const serviceFor = (u) => { try { const h = new URL(u).host; const s = SERVICES.find((x) => h.includes(x[3])); return s ? s[0] : (h.includes("amazon.") ? "Prime Video" : h.includes("youtu") ? "YouTube" : h.includes("vimeo.") ? "Vimeo" : h.includes("twitch.") ? "Twitch" : ""); } catch (e) { return ""; } };
 
-/** `fromPlayer`: the video on this screen made the change, so it needs no command back. */
 function setPlay(playing, pos, at, action, fromPlayer) {
   R.maxSeq += 1;
   R.play = { playing, pos: Math.max(0, Math.round(pos)), at, seq: R.maxSeq };
@@ -328,7 +467,8 @@ function setPlay(playing, pos, at, action, fromPlayer) {
   render();
 }
 const peerOffset = (id) => (R.peers[id] ? R.peers[id].offset : 0);
-function onlineNames() { const n = nowMs(); return Object.values(R.peers).filter((p) => n - p.last < 14000).map((p) => p.name); }
+function onlinePeers() { const n = nowMs(); return Object.entries(R.peers).filter(([, p]) => n - p.last < 14000); }
+function onlineNames() { return onlinePeers().map(([, p]) => p.name); }
 
 function onMessage(from, name, msg) {
   const fresh = !R.peers[from];
@@ -340,10 +480,16 @@ function onMessage(from, name, msg) {
       if (msg.wants_state) {
         send({ t: "Hello", wants_state: false });
         if (R.maxSeq > 0) { const n = nowMs(); send({ t: "Playback", playing: R.play.playing, pos_ms: Math.round(position(R.play, n)), at_ms: Math.max(n, R.play.at), seq: R.play.seq, action: "sync" }); }
-        if (P.url) send({ t: "Show", service: serviceFor(P.url), title: P.title || "", episode: "", link: P.url });
+        if (P.url && P.kind !== "screen") send({ t: "Show", service: serviceFor(P.url), title: P.title || "", episode: "", link: P.url });
+        if (S.active && S.host) sendScreenOffer(from);
       }
       break;
-    case "Bye": delete R.peers[from]; sys(name + " salió de la sala."); break;
+    case "Bye":
+      delete R.peers[from];
+      if (C.peer === from) endCall(false);
+      if (S.peer === from && !S.host) stopScreen(false);
+      sys(name + " salió de la sala.");
+      break;
     case "Chat": addMsg(name, String(msg.text || ""), false); buzz(); break;
     case "React": floatEmoji(msg.emoji); break;
     case "Playback": {
@@ -352,8 +498,9 @@ function onMessage(from, name, msg) {
       R.play = { playing: !!msg.playing, pos: Number(msg.pos_ms) || 0, at: Math.round(msg.at_ms - peerOffset(from)), seq: msg.seq };
       if (msg.action !== "sync") {
         const text = msg.action.includes("3-2-1") ? name + " " + msg.action : name + " " + msg.action + " en " + fmt(msg.pos_ms);
-        if (P.kind) banner(text);        // the video here follows by itself
-        else alertManual(name, msg);     // watching in another app: say it loudly
+        if (P.kind && P.kind !== "screen") banner(text);
+        else if (!$("manualSync").classList.contains("hidden") || !$("watching").classList.contains("hidden")) alertManual(name, msg);
+        else banner(text);
         buzz(true);
       }
       reconcile(); render();
@@ -362,13 +509,20 @@ function onMessage(from, name, msg) {
     case "Show": {
       const url = String(msg.link || "").trim();
       if (!/^https?:\/\//.test(url)) { if (msg.title) sys(name + " eligió " + msg.title + "."); break; }
-      const what = msg.title || msg.service || "algo";
+      const what = msg.title || msg.service || "un video";
       if (playable(url)) { if (url !== P.url) { load(url, false, msg.title); banner(name + " puso " + what); } }
       else showWatching(name, what, msg.service || serviceFor(url), url);
       buzz();
       break;
     }
     case "Call": invite(name, msg.link); buzz(true); break;
+    case "RtcRing": onRtcRing(from, name, msg); break;
+    case "RtcAccept": onRtcAccept(from, name, msg); break;
+    case "RtcReject": onRtcReject(from, name, msg); break;
+    case "RtcOffer": onRtcOffer(from, name, msg); break;
+    case "RtcAnswer": onRtcAnswer(from, name, msg); break;
+    case "RtcIce": onRtcIce(from, msg); break;
+    case "RtcHangup": onRtcHangup(from, name, msg); break;
     case "Ping": send({ t: "Pong", to: from, t0: msg.t0, t1: nowMs() }); break;
     case "Pong": {
       if (msg.to !== R.me) return;
@@ -381,18 +535,47 @@ function onMessage(from, name, msg) {
   status();
 }
 
-// ---------------------------------------------------------------- the player on this screen (YouTube or a video link)
-const P = { kind: null, yt: null, el: null, url: "", title: "", applied: "", lastCmd: 0, lastFix: 0, mute: 0, lastPos: -1, lastAt: 0, ytReady: null };
+// ---------------------------------------------------------------- built-in synced player (YouTube, Vimeo, Dailymotion, Twitch, MP4/WebM/HLS)
+const P = { kind: null, yt: null, el: null, hls: null, iframe: null, vPos: -1, vPlay: false, url: "", title: "", applied: "", lastCmd: 0, lastFix: 0, mute: 0, lastPos: -1, lastAt: 0, ytReady: null, hlsReady: null };
+
 function ytId(u) {
   try {
     const x = new URL(u);
-    if (x.hostname.includes("youtu.be")) return x.pathname.slice(1).split("/")[0];
+    if (x.hostname.includes("youtu.be")) return x.pathname.slice(1).split("/")[0] || null;
     if (x.hostname.includes("youtube.")) return x.searchParams.get("v") || (x.pathname.match(/\/(embed|shorts|live)\/([^/?]+)/) || [])[2] || null;
   } catch (e) {}
   return null;
 }
-const isFile = (u) => /\.(mp4|webm|m4v|mov|m3u8)(\?|#|$)/i.test(u);
-const playable = (u) => !!ytId(u) || isFile(u);
+function vimeoId(u) {
+  try {
+    const x = new URL(u);
+    if (x.hostname.includes("vimeo.com")) return (x.pathname.match(/\/(?:video\/)?(\d+)/) || [])[1] || null;
+  } catch (e) {}
+  return null;
+}
+function dmId(u) {
+  try {
+    const x = new URL(u);
+    if (x.hostname.includes("dai.ly")) return x.pathname.slice(1).split("/")[0] || null;
+    if (x.hostname.includes("dailymotion.com")) return (x.pathname.match(/\/video\/([a-zA-Z0-9]+)/) || [])[1] || null;
+  } catch (e) {}
+  return null;
+}
+function twitchInfo(u) {
+  try {
+    const x = new URL(u);
+    if (!x.hostname.includes("twitch.tv")) return null;
+    const vod = x.pathname.match(/\/videos\/(\d+)/);
+    if (vod) return { video: vod[1] };
+    const ch = x.pathname.replace(/^\/+|\/+$/g, "").split("/")[0];
+    if (ch && !["directory","downloads","jobs","p","settings","subscriptions"].includes(ch)) return { channel: ch };
+  } catch (e) {}
+  return null;
+}
+const isHls = (u) => /\.m3u8(\?|#|$)/i.test(u);
+const isFile = (u) => /\.(mp4|webm|m4v|mov|ogv|m3u8)(\?|#|$)/i.test(u);
+const playable = (u) => !!ytId(u) || !!vimeoId(u) || !!dmId(u) || !!twitchInfo(u) || isFile(u);
+
 function ytApi() {
   if (!P.ytReady) P.ytReady = new Promise((res) => {
     window.onYouTubeIframeAPIReady = res;
@@ -400,15 +583,70 @@ function ytApi() {
   });
   return P.ytReady;
 }
-function pPos() { try { return P.kind === "yt" ? P.yt.getCurrentTime() * 1000 : P.kind === "video" ? P.el.currentTime * 1000 : -1; } catch (e) { return -1; } }
-function pPlaying() { try { return P.kind === "yt" ? [1, 3].includes(P.yt.getPlayerState()) : P.kind === "video" ? !P.el.paused : false; } catch (e) { return false; } }
+function loadHlsLib() {
+  if (!P.hlsReady) P.hlsReady = new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js";
+    s.onload = () => res(window.Hls);
+    s.onerror = rej;
+    document.head.appendChild(s);
+  });
+  return P.hlsReady;
+}
+function vimeoPost(method, value) {
+  if (!P.iframe || !P.iframe.contentWindow) return;
+  const msg = value === undefined ? { method } : { method, value };
+  try { P.iframe.contentWindow.postMessage(JSON.stringify(msg), "*"); } catch (e) {}
+}
+window.addEventListener("message", (ev) => {
+  if (P.kind !== "vimeo" || !String(ev.origin).includes("vimeo.com")) return;
+  let d; try { d = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data; } catch (e) { return; }
+  if (!d) return;
+  if (d.event === "ready") {
+    for (const evName of ["play", "pause", "seek", "playProgress"]) vimeoPost("addEventListener", evName);
+    reconcile(true);
+  } else if (d.event === "playProgress" && d.data) {
+    P.vPos = (d.data.seconds || 0) * 1000;
+  } else if (d.event === "play") {
+    P.vPlay = true; if (d.data && d.data.seconds != null) P.vPos = d.data.seconds * 1000; userAction("play");
+  } else if (d.event === "pause") {
+    P.vPlay = false; if (d.data && d.data.seconds != null) P.vPos = d.data.seconds * 1000; userAction("pause");
+  } else if (d.event === "seek") {
+    if (d.data && d.data.seconds != null) P.vPos = d.data.seconds * 1000; userAction("seek");
+  }
+});
+
+function pPos() {
+  try {
+    if (P.kind === "yt") return P.yt.getCurrentTime() * 1000;
+    if (P.kind === "video") return P.el.currentTime * 1000;
+    if (P.kind === "vimeo") return P.vPos;
+  } catch (e) {}
+  return -1;
+}
+function pPlaying() {
+  try {
+    if (P.kind === "yt") return [1, 3].includes(P.yt.getPlayerState());
+    if (P.kind === "video") return !P.el.paused;
+    if (P.kind === "vimeo") return P.vPlay;
+  } catch (e) {}
+  return false;
+}
 function pApply(playing, pos) {
-  if (!P.kind) return;
+  if (!P.kind || P.kind === "screen" || P.kind === "embed") return;
   P.mute = nowMs() + 1500;
   try {
-    if (Math.abs(pPos() - pos) > 1200) { if (P.kind === "yt") P.yt.seekTo(pos / 1000, true); else P.el.currentTime = pos / 1000; }
-    if (P.kind === "yt") { playing ? P.yt.playVideo() : P.yt.pauseVideo(); }
-    else { playing ? P.el.play().catch(() => {}) : P.el.pause(); }
+    if (P.kind === "yt") {
+      if (Math.abs(pPos() - pos) > 1200) P.yt.seekTo(pos / 1000, true);
+      playing ? P.yt.playVideo() : P.yt.pauseVideo();
+    } else if (P.kind === "video") {
+      if (Math.abs(pPos() - pos) > 1200) P.el.currentTime = pos / 1000;
+      playing ? P.el.play().catch(() => {}) : P.el.pause();
+    } else if (P.kind === "vimeo") {
+      if (P.vPos < 0 || Math.abs(P.vPos - pos) > 1200) { vimeoPost("seekTo", pos / 1000); P.vPos = pos; }
+      vimeoPost(playing ? "play" : "pause");
+      P.vPlay = playing;
+    }
   } catch (e) {}
   P.lastPos = pos; P.lastAt = nowMs();
 }
@@ -420,65 +658,385 @@ function userAction(kind) {
   else if (kind === "pause" && R.play.playing && !counting) setPlay(false, pos, n, "pausó", true);
   else if (kind === "seek" && Math.abs(pos - roomPos) > 2000) setPlay(pPlaying(), pos, n, "saltó", true);
 }
+function setNote(text) {
+  const n = $("screenNote");
+  if (text) { n.textContent = text; n.classList.remove("hidden"); }
+  else { n.textContent = ""; n.classList.add("hidden"); }
+}
 function clearPlayer() {
   if (P.yt) { try { P.yt.destroy(); } catch (e) {} }
-  P.yt = null; P.el = null; P.kind = null; P.url = ""; P.title = "";
-  $("screen").innerHTML = '<div id="yt"></div>';
-  $("stage").classList.add("hidden");
+  if (P.hls) { try { P.hls.destroy(); } catch (e) {} }
+  P.yt = null; P.el = null; P.hls = null; P.iframe = null; P.kind = null; P.url = ""; P.title = ""; P.vPos = -1; P.vPlay = false;
+  $("player").innerHTML = '<div id="yt"></div>';
+  $("screen").classList.add("empty");
+  $("bar").classList.add("hidden");
+  $("liveBar").classList.add("hidden");
+  setNote("");
 }
 async function load(url, share, title) {
+  if (S.active) stopScreen(true);
   clearPlayer();
   P.url = url; P.title = title || ""; P.applied = "";
-  $("stage").classList.remove("hidden");
-  const id = ytId(url);
-  if (id) {
+  $("screen").classList.remove("empty");
+  $("watching").classList.add("hidden");
+
+  const yid = ytId(url), vid = vimeoId(url), did = dmId(url), tw = twitchInfo(url);
+  if (yid) {
     P.kind = "yt";
+    $("bar").classList.remove("hidden");
     await ytApi();
     P.yt = new YT.Player("yt", {
-      videoId: id, playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+      videoId: yid, playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
       events: {
         onReady: () => { try { P.title = P.title || P.yt.getVideoData().title || ""; } catch (e) {} if (share) shareShow(); reconcile(true); },
         onStateChange: (e) => { if (e.data === 1) userAction("play"); else if (e.data === 2 || e.data === 0) userAction("pause"); },
-        onError: () => { $("screenNote").textContent = "Este video no se deja ver dentro de otras páginas. Ábranlo en YouTube."; },
+        onError: () => setNote("Este video de YouTube no permite reproducirse fuera de YouTube. Prueba otro enlace."),
       },
     });
+  } else if (vid) {
+    P.kind = "vimeo";
+    $("bar").classList.remove("hidden");
+    const f = document.createElement("iframe");
+    f.src = "https://player.vimeo.com/video/" + vid + "?api=1&playsinline=1";
+    f.allow = "autoplay; fullscreen; picture-in-picture";
+    f.allowFullscreen = true;
+    $("player").innerHTML = ""; $("player").appendChild(f); P.iframe = f;
+    if (share) shareShow();
+  } else if (did) {
+    P.kind = "embed";
+    $("bar").classList.remove("hidden");
+    const f = document.createElement("iframe");
+    f.src = "https://geo.dailymotion.com/player.html?video=" + encodeURIComponent(did);
+    f.allow = "autoplay; fullscreen; picture-in-picture";
+    f.allowFullscreen = true;
+    $("player").innerHTML = ""; $("player").appendChild(f); P.iframe = f;
+    setNote("Video cargado aquí dentro.");
+    if (share) shareShow();
+  } else if (tw) {
+    P.kind = "embed";
+    const host = location.hostname || "localhost";
+    const q = tw.video ? "video=" + encodeURIComponent(tw.video) : "channel=" + encodeURIComponent(tw.channel);
+    const f = document.createElement("iframe");
+    f.src = "https://player.twitch.tv/?" + q + "&parent=" + encodeURIComponent(host) + "&muted=false";
+    f.allow = "autoplay; fullscreen";
+    f.allowFullscreen = true;
+    $("player").innerHTML = ""; $("player").appendChild(f); P.iframe = f;
+    $("liveBar").classList.remove("hidden");
+    $("liveText").textContent = "🟣 Twitch abierto aquí dentro";
+    $("unmuteLive").classList.add("hidden");
+    if (share) shareShow();
   } else {
     P.kind = "video";
+    $("bar").classList.remove("hidden");
     const v = document.createElement("video");
-    v.src = url; v.controls = true; v.playsInline = true; v.setAttribute("playsinline", "");
+    v.controls = true; v.playsInline = true; v.setAttribute("playsinline", "");
     v.addEventListener("play", () => userAction("play"));
     v.addEventListener("pause", () => userAction("pause"));
     v.addEventListener("seeked", () => userAction("seek"));
     v.addEventListener("loadedmetadata", () => reconcile(true));
-    $("screen").innerHTML = ""; $("screen").appendChild(v); P.el = v;
+    $("player").innerHTML = ""; $("player").appendChild(v); P.el = v;
+    if (isHls(url) && !v.canPlayType("application/vnd.apple.mpegurl")) {
+      try {
+        const Hls = await loadHlsLib();
+        if (Hls && Hls.isSupported()) { P.hls = new Hls(); P.hls.loadSource(url); P.hls.attachMedia(v); }
+        else v.src = url;
+      } catch (e) { v.src = url; }
+    } else {
+      v.src = url;
+    }
     if (share) shareShow();
   }
 }
-function shareShow() { send({ t: "Show", service: serviceFor(P.url) || "Video", title: P.title || "", episode: "", link: P.url }); sys("Pusiste un video para los dos."); }
-
-/** Keeps the video here where the room says, like the desktop app does. */
+function shareShow() {
+  send({ t: "Show", service: serviceFor(P.url) || "Video", title: P.title || "", episode: "", link: P.url });
+  sys("Pusiste un video para los dos.");
+}
 function reconcile(force) {
-  if (!P.kind || R.maxSeq === 0) return;
+  if (!P.kind || P.kind === "screen" || P.kind === "embed" || R.maxSeq === 0) return;
   const n = nowMs(), wantPlaying = R.play.playing && countdown(R.play, n) === null, want = position(R.play, n);
   const key = R.play.seq + ":" + wantPlaying;
   if (force || P.applied !== key) { pApply(wantPlaying, want); P.applied = key; P.lastCmd = n; return; }
   const pos = pPos(); if (pos < 0) return;
-  // a jump made with the player's own bar (YouTube gives no event for it)
   if (P.kind === "yt" && P.lastPos >= 0 && n > P.mute) {
     const expected = P.lastPos + (pPlaying() ? n - P.lastAt : 0);
     if (Math.abs(pos - expected) > 2500) userAction("seek");
   }
   P.lastPos = pos; P.lastAt = n;
-  // Phones only let a video start by itself after one tap on it.
   const blocked = wantPlaying && !pPlaying() && n - P.lastCmd > 2500;
-  $("screenNote").firstChild.textContent = blocked
-    ? "👆 Toca el video una vez para que arranque (el teléfono lo pide solo la primera vez). "
-    : "Se sincroniza solo: si uno pausa o adelanta, al otro también. ";
+  setNote(blocked ? "👆 Toca el video una vez para que arranque (el teléfono lo pide solo la primera vez)." : "");
   if (n - P.lastCmd > 4000 && n - P.lastFix > 6000 && (pPlaying() !== wantPlaying || Math.abs(pos - want) > 2500)) {
     pApply(wantPlaying, want); P.lastFix = n;
   }
 }
 setInterval(() => reconcile(false), 400);
+
+// ---------------------------------------------------------------- built-in WebRTC: Voice/Video Call + Live Screen Share
+const RTC_CFG = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }] };
+
+// Voice / Video Call state
+const C = { active: false, peer: "", peerName: "", pc: null, local: null, video: false, micMuted: false, camOff: false, facing: "user", pending: null, iceQueue: [] };
+// Live Screen Share state
+const S = { active: false, host: false, peer: "", peerName: "", pc: null, stream: null, iceQueue: [] };
+
+function updateCallUI() {
+  const showBar = C.active || !!C.pending;
+  $("callbar").classList.toggle("hidden", !showBar);
+  $("callRing").classList.toggle("hidden", !C.pending || C.active);
+  $("callActive").classList.toggle("hidden", !C.active);
+  $("voiceBtn").classList.toggle("on", C.active && !C.video);
+  $("videoBtn").classList.toggle("on", C.active && C.video);
+  if (C.active) {
+    const hasLocalVid = C.local && C.local.getVideoTracks().some((t) => t.enabled && t.readyState === "live");
+    const rv = $("remoteVid");
+    const hasRemoteVid = rv.srcObject && rv.srcObject.getVideoTracks().some((t) => t.readyState === "live");
+    $("localAvatar").classList.toggle("hidden", !!hasLocalVid);
+    $("localVid").classList.toggle("hidden", !hasLocalVid);
+    $("remoteAvatar").classList.toggle("hidden", !!hasRemoteVid);
+    $("remoteVid").classList.toggle("hidden", !hasRemoteVid);
+    $("remoteTag").textContent = C.peerName || "Pareja";
+    $("muteMic").textContent = C.micMuted ? "🔇" : "🎙️";
+    $("toggleCam").textContent = C.camOff || !C.video ? "🚫" : "📷";
+    $("flipCam").classList.toggle("hidden", !C.video || C.camOff);
+  }
+}
+
+async function getMedia(wantVideo) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    throw new Error("Tu navegador no permite micrófono/cámara aquí (usa HTTPS o Jitsi).");
+  }
+  const constraints = wantVideo
+    ? { audio: { echoCancellation: true, noiseSuppression: true }, video: { facingMode: C.facing, width: { ideal: 640 }, height: { ideal: 360 } } }
+    : { audio: { echoCancellation: true, noiseSuppression: true }, video: false };
+  return navigator.mediaDevices.getUserMedia(constraints);
+}
+
+function makeCallPC(peerId) {
+  if (C.pc) { try { C.pc.close(); } catch (e) {} }
+  const pc = new RTCPeerConnection(RTC_CFG);
+  C.pc = pc;
+  C.peer = peerId;
+  C.iceQueue = [];
+  if (C.local) C.local.getTracks().forEach((tr) => pc.addTrack(tr, C.local));
+  pc.onicecandidate = (e) => { if (e.candidate) send({ t: "RtcIce", to: peerId, mode: "call", candidate: e.candidate }); };
+  pc.ontrack = (e) => {
+    const stream = e.streams[0] || new MediaStream([e.track]);
+    $("remoteVid").srcObject = stream;
+    $("remoteVid").play().catch(() => {});
+    updateCallUI();
+  };
+  pc.onconnectionstatechange = () => {
+    const st = pc.connectionState;
+    if (st === "connected") $("callStatus").textContent = "Conectado 💞";
+    else if (st === "connecting") $("callStatus").textContent = "Conectando…";
+    else if (st === "failed" || st === "disconnected") $("callStatus").textContent = "Señal débil… (puedes usar Jitsi)";
+  };
+  return pc;
+}
+
+async function startCall(wantVideo) {
+  if (C.active) { endCall(true); return; }
+  const peers = onlinePeers();
+  if (!peers.length) { banner("Espera a que tu pareja entre a la sala primero."); return; }
+  try {
+    C.video = wantVideo; C.micMuted = false; C.camOff = !wantVideo; C.pending = null;
+    C.local = await getMedia(wantVideo);
+    $("localVid").srcObject = C.local;
+    C.active = true;
+    C.peer = peers[0][0]; C.peerName = peers[0][1].name;
+    $("callStatus").textContent = "Llamando a " + C.peerName + "…";
+    updateCallUI();
+    send({ t: "RtcRing", to: C.peer, mode: "call", video: wantVideo });
+    sys((wantVideo ? "📹" : "🎙️") + " Llamando a " + C.peerName + "…");
+  } catch (e) {
+    banner("No se pudo abrir cámara/micrófono. Puedes abrir Jitsi.");
+    openJitsi();
+  }
+}
+
+function onRtcRing(from, name, msg) {
+  if (msg.to && msg.to !== R.me) return;
+  if (msg.mode === "call") {
+    if (C.active) return;
+    C.pending = { from, name, video: !!msg.video };
+    $("callRingText").textContent = (msg.video ? "📹 " : "🎙️ ") + name + " te está llamando";
+    updateCallUI();
+    buzz(true);
+  }
+}
+
+async function acceptCall() {
+  if (!C.pending) return;
+  const { from, name, video } = C.pending;
+  C.pending = null;
+  try {
+    C.video = video; C.micMuted = false; C.camOff = !video;
+    C.local = await getMedia(video);
+    $("localVid").srcObject = C.local;
+    C.active = true; C.peer = from; C.peerName = name;
+    $("callStatus").textContent = "Conectando con " + name + "…";
+    updateCallUI();
+    makeCallPC(from);
+    send({ t: "RtcAccept", to: from, mode: "call", video });
+  } catch (e) {
+    banner("Permite el micrófono/cámara para contestar, o usa Jitsi.");
+    send({ t: "RtcReject", to: from, mode: "call" });
+    updateCallUI();
+  }
+}
+
+async function onRtcAccept(from, name, msg) {
+  if (msg.to && msg.to !== R.me) return;
+  if (msg.mode !== "call" || !C.active) return;
+  C.peer = from; C.peerName = name;
+  $("callStatus").textContent = "Conectando con " + name + "…";
+  const pc = makeCallPC(from);
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  send({ t: "RtcOffer", to: from, mode: "call", sdp: offer });
+}
+
+function onRtcReject(from, name, msg) {
+  if (msg.to && msg.to !== R.me) return;
+  if (msg.mode === "call" && C.active) {
+    banner(name + " no pudo contestar.");
+    endCall(false);
+  }
+}
+
+async function onRtcOffer(from, name, msg) {
+  if (msg.to && msg.to !== R.me) return;
+  if (msg.mode === "call") {
+    if (!C.active) return;
+    const pc = C.pc || makeCallPC(from);
+    await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+    while (C.iceQueue.length) { try { await pc.addIceCandidate(C.iceQueue.shift()); } catch (e) {} }
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    send({ t: "RtcAnswer", to: from, mode: "call", sdp: ans });
+  } else if (msg.mode === "screen") {
+    await receiveScreenOffer(from, name, msg.sdp);
+  }
+}
+
+async function onRtcAnswer(from, name, msg) {
+  if (msg.to && msg.to !== R.me) return;
+  if (msg.mode === "call" && C.pc) {
+    await C.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+    while (C.iceQueue.length) { try { await C.pc.addIceCandidate(C.iceQueue.shift()); } catch (e) {} }
+  } else if (msg.mode === "screen" && S.pc) {
+    await S.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+    while (S.iceQueue.length) { try { await S.pc.addIceCandidate(S.iceQueue.shift()); } catch (e) {} }
+  }
+}
+
+async function onRtcIce(from, msg) {
+  if (msg.to && msg.to !== R.me) return;
+  const cand = new RTCIceCandidate(msg.candidate);
+  if (msg.mode === "call") {
+    if (C.pc && C.pc.remoteDescription) { try { await C.pc.addIceCandidate(cand); } catch (e) {} }
+    else C.iceQueue.push(cand);
+  } else if (msg.mode === "screen") {
+    if (S.pc && S.pc.remoteDescription) { try { await S.pc.addIceCandidate(cand); } catch (e) {} }
+    else S.iceQueue.push(cand);
+  }
+}
+
+function onRtcHangup(from, name, msg) {
+  if (msg.mode === "call") {
+    if (C.active || C.pending) { banner(name + " colgó la llamada."); endCall(false); }
+  } else if (msg.mode === "screen") {
+    if (S.active && !S.host) { banner(name + " dejó de compartir pantalla."); stopScreen(false); }
+  }
+}
+
+function endCall(notify) {
+  if (notify && C.peer) send({ t: "RtcHangup", to: C.peer, mode: "call" });
+  if (C.pc) { try { C.pc.close(); } catch (e) {} }
+  if (C.local) C.local.getTracks().forEach((t) => t.stop());
+  C.active = false; C.peer = ""; C.peerName = ""; C.pc = null; C.local = null; C.pending = null; C.iceQueue = [];
+  $("localVid").srcObject = null; $("remoteVid").srcObject = null;
+  updateCallUI();
+}
+
+// Live Screen / Tab Share via WebRTC (streams into partner's main 16:9 cinema stage)
+async function startScreenShare() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    banner("Tu navegador no soporta compartir pantalla."); return;
+  }
+  const peers = onlinePeers();
+  if (!peers.length) { banner("Espera a que tu pareja entre a la sala para compartir tu pantalla."); return; }
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 } }, audio: true });
+    clearPlayer();
+    S.active = true; S.host = true; S.stream = stream; S.peer = peers[0][0]; S.peerName = peers[0][1].name;
+    P.kind = "screen";
+    $("screen").classList.remove("empty");
+    const v = document.createElement("video");
+    v.srcObject = stream; v.muted = true; v.autoplay = true; v.playsInline = true; v.controls = true;
+    $("player").innerHTML = ""; $("player").appendChild(v); P.el = v;
+    $("liveBar").classList.remove("hidden");
+    $("liveText").textContent = "🖥 Estás compartiendo tu pantalla con " + S.peerName;
+    $("unmuteLive").classList.add("hidden");
+    stream.getVideoTracks()[0].onended = () => stopScreen(true);
+    await sendScreenOffer(S.peer);
+    sys("Empezaste a compartir tu pantalla en vivo.");
+  } catch (e) {
+    // user cancelled picker
+  }
+}
+
+async function sendScreenOffer(peerId) {
+  if (!S.stream) return;
+  if (S.pc) { try { S.pc.close(); } catch (e) {} }
+  const pc = new RTCPeerConnection(RTC_CFG);
+  S.pc = pc; S.peer = peerId; S.iceQueue = [];
+  S.stream.getTracks().forEach((tr) => pc.addTrack(tr, S.stream));
+  pc.onicecandidate = (e) => { if (e.candidate) send({ t: "RtcIce", to: peerId, mode: "screen", candidate: e.candidate }); };
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  send({ t: "RtcOffer", to: peerId, mode: "screen", sdp: offer });
+}
+
+async function receiveScreenOffer(from, name, sdp) {
+  clearPlayer();
+  S.active = true; S.host = false; S.peer = from; S.peerName = name; S.iceQueue = [];
+  P.kind = "screen";
+  $("screen").classList.remove("empty");
+  const v = document.createElement("video");
+  v.autoplay = true; v.playsInline = true; v.controls = true; v.muted = true;
+  $("player").innerHTML = ""; $("player").appendChild(v); P.el = v;
+  $("liveBar").classList.remove("hidden");
+  $("liveText").textContent = "🖥 Viendo la pantalla de " + name + " en vivo";
+  $("unmuteLive").classList.remove("hidden");
+  const pc = new RTCPeerConnection(RTC_CFG);
+  S.pc = pc;
+  pc.onicecandidate = (e) => { if (e.candidate) send({ t: "RtcIce", to: from, mode: "screen", candidate: e.candidate }); };
+  pc.ontrack = (e) => {
+    v.srcObject = e.streams[0] || new MediaStream([e.track]);
+    v.play().catch(() => {});
+  };
+  await pc.setRemoteDescription(new RTCSessionDescription(sdp));
+  while (S.iceQueue.length) { try { await pc.addIceCandidate(S.iceQueue.shift()); } catch (e) {} }
+  const ans = await pc.createAnswer();
+  await pc.setLocalDescription(ans);
+  send({ t: "RtcAnswer", to: from, mode: "screen", sdp: ans });
+  banner("🖥 " + name + " está compartiendo su pantalla");
+}
+
+function stopScreen(notify) {
+  if (notify && S.peer) send({ t: "RtcHangup", to: S.peer, mode: "screen" });
+  if (S.pc) { try { S.pc.close(); } catch (e) {} }
+  if (S.stream) S.stream.getTracks().forEach((t) => t.stop());
+  S.active = false; S.host = false; S.peer = ""; S.peerName = ""; S.pc = null; S.stream = null; S.iceQueue = [];
+  if (P.kind === "screen") clearPlayer();
+}
+
+function openJitsi() {
+  const link = "https://meet.jit.si/JuntosRave-" + hex(sha256(te.encode("juntos-call-v1:" + R.code))).slice(0, 12);
+  send({ t: "Call", link });
+  sys("Abriste videollamada en Jitsi. Tu pareja recibió la invitación.");
+  window.open(link, "_blank", "noopener");
+}
 
 // ---------------------------------------------------------------- UI
 function status() {
@@ -487,11 +1045,15 @@ function status() {
   $("partner").textContent = !R.up ? "Conectando…" : names.length ? "💞 " + names.join(", ") : "Esperando a tu pareja…";
 }
 function render() {
-  const n = nowMs(), left = countdown(R.play, n);
-  $("time").textContent = fmt(position(R.play, n));
-  $("state").textContent = left !== null ? "PREPÁRENSE" : R.play.playing ? "▶ REPRODUCIENDO JUNTOS" : "⏸ EN PAUSA";
-  $("state").style.color = left !== null ? "var(--warn)" : R.play.playing ? "var(--good)" : "var(--muted)";
-  $("toggle").textContent = R.play.playing ? "⏸ Pausar" : "▶ Play";
+  const n = nowMs(), left = countdown(R.play, n), posText = fmt(position(R.play, n));
+  const label = left !== null ? "PREPÁRENSE" : R.play.playing ? "VIENDO JUNTOS" : "EN PAUSA";
+  const color = left !== null ? "var(--warn)" : R.play.playing ? "var(--good)" : "var(--muted)";
+  $("time").textContent = posText;
+  $("state").textContent = label; $("state").style.color = color;
+  $("toggle").textContent = R.play.playing ? "⏸" : "▶";
+  $("mTime").textContent = posText;
+  $("mState").textContent = label; $("mState").style.color = color;
+  $("mToggle").textContent = R.play.playing ? "⏸ Pausar" : "▶ Play";
   const cd = $("countdown");
   if (left !== null) { cd.classList.remove("hidden"); $("cdn").textContent = Math.min(3, Math.ceil(left / 1000)); }
   else cd.classList.add("hidden");
@@ -509,23 +1071,22 @@ function linkButton(text, url, cls) { const a = document.createElement("a"); a.c
 function invite(who, link) {
   if (!/^https?:\/\//.test(link || "")) return;
   const d = document.createElement("div"); d.className = "invite";
-  d.textContent = "📹 " + who + " te invita a una videollamada"; d.appendChild(document.createElement("br"));
+  d.textContent = "📹 " + who + " te invita a una videollamada (Jitsi)"; d.appendChild(document.createElement("br"));
   d.appendChild(linkButton("Unirme", link, "pink")); $("log").appendChild(d); scrollLog();
 }
 function showWatching(who, what, service, url) {
   const w = $("watching"); w.classList.remove("hidden"); w.textContent = "";
-  const t = document.createElement("div"); t.textContent = "🎬 " + who + " quiere ver contigo:"; w.appendChild(t);
+  const t = document.createElement("div"); t.textContent = "🎬 " + who + " compartió para abrir en tu app:"; w.appendChild(t);
   const d = document.createElement("div"); d.className = "title"; d.textContent = what; w.appendChild(d);
-  w.appendChild(linkButton("Abrir en mi app de " + (service || "streaming"), url));
-  const h = document.createElement("div"); h.className = "small muted"; h.style.marginTop = "8px";
-  h.textContent = "Ábranlo los dos, pónganlo en el mismo minuto con «Ir a…» y usen «3-2-1 juntos». Si uno pausa, al otro le salta un aviso.";
-  w.appendChild(h);
+  w.appendChild(linkButton("Abrir en " + (service || "tu app"), url));
+  $("streamingDrawer").open = true;
+  $("manualSync").classList.remove("hidden");
   sys(who + " eligió " + what + ".");
 }
 let bannerTimer = null;
 function banner(text) { const b = $("banner"); b.textContent = text; b.classList.remove("hidden"); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.add("hidden"), 4500); }
 function alertManual(name, msg) {
-  if (msg.action.includes("3-2-1")) return; // the countdown screen already says it
+  if (msg.action.includes("3-2-1")) return;
   $("alertText").textContent = name + " " + msg.action + " en " + fmt(msg.pos_ms);
   $("alertHint").textContent = msg.playing ? "Dale play en tu app ahora." : msg.action === "pausó" ? "Pausa tu app también." : "Ponlo en " + fmt(msg.pos_ms) + " en tu app.";
   $("alert").classList.remove("hidden");
@@ -537,15 +1098,15 @@ function beep() {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
     const o = audio.createOscillator(), g = audio.createGain();
     o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(audio.destination);
-    o.start(); o.stop(audio.currentTime + 0.18);
+    o.start(); o.stop(audio.currentTime + 0.16);
   } catch (e) {}
 }
-function buzz(strong) { if (navigator.vibrate) navigator.vibrate(strong ? [120, 60, 120] : 120); if (strong) beep(); }
+function buzz(strong) { if (navigator.vibrate) navigator.vibrate(strong ? [120, 60, 120] : 90); if (strong) beep(); }
 const REACTIONS = ["❤", "😂", "😮", "😭", "🔥", "👏", "🍿"];
 function floatEmoji(e) {
   if (!REACTIONS.includes(e)) return;
   const s = document.createElement("span"); s.className = "float"; s.textContent = e; s.style.left = 10 + Math.random() * 75 + "%";
-  $("fx").appendChild(s); setTimeout(() => s.remove(), 2500);
+  $("fx").appendChild(s); setTimeout(() => s.remove(), 2400);
 }
 for (const e of REACTIONS) {
   const b = document.createElement("button"); b.textContent = e;
@@ -554,12 +1115,23 @@ for (const e of REACTIONS) {
 }
 for (const [name, url, color] of SERVICES) {
   const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = name; a.style.background = color;
+  a.onclick = () => { $("manualSync").classList.remove("hidden"); };
   $("services").appendChild(a);
 }
 
-$("toggle").onclick = () => { beep(); const n = nowMs(), p = position(R.play, n); R.play.playing ? setPlay(false, p, n, "pausó") : setPlay(true, p, n, "le dio play"); reconcile(); };
-$("back").onclick = () => { const n = nowMs(); setPlay(R.play.playing, position(R.play, n) - 10000, n, "retrocedió"); reconcile(); };
-$("fwd").onclick = () => { const n = nowMs(); setPlay(R.play.playing, position(R.play, n) + 10000, n, "adelantó"); reconcile(); };
+// Show "Compartir pantalla" only on browsers that support it (desktop Chrome/Edge/Firefox/Safari)
+if (navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === "function") {
+  $("shareScreenBtn").classList.remove("hidden");
+}
+
+function doToggle() { beep(); const n = nowMs(), p = position(R.play, n); R.play.playing ? setPlay(false, p, n, "pausó") : setPlay(true, p, n, "le dio play"); reconcile(); }
+function doBack() { const n = nowMs(); setPlay(R.play.playing, position(R.play, n) - 10000, n, "retrocedió"); reconcile(); }
+function doFwd() { const n = nowMs(); setPlay(R.play.playing, position(R.play, n) + 10000, n, "adelantó"); reconcile(); }
+
+$("toggle").onclick = doToggle; $("mToggle").onclick = doToggle;
+$("back").onclick = doBack; $("mBack").onclick = doBack;
+$("fwd").onclick = doFwd; $("mFwd").onclick = doFwd;
+$("resync").onclick = () => { reconcile(true); banner("Sincronizado en " + fmt(position(R.play, nowMs()))); };
 $("cd").onclick = () => { const n = nowMs(); setPlay(true, position(R.play, n), n + 3600, "inició la cuenta 3-2-1"); };
 $("goto").onclick = () => { const t = parseTime(prompt("¿A qué tiempo? (ej. 42:10 o 1:02:03)")); if (t !== null) { setPlay(R.play.playing, t, nowMs(), "saltó"); reconcile(); } };
 $("match").onclick = () => {
@@ -567,25 +1139,102 @@ $("match").onclick = () => {
   const d = Math.round((t - position(R.play, nowMs())) / 1000);
   alert(Math.abs(d) <= 1 ? "¡Perfecto! Van al mismo segundo 💞" : d > 0 ? "Vas " + d + " s adelantado: retrocede " + d + " s." : "Vas " + -d + " s atrasado: adelanta " + -d + " s.");
 };
+$("openManualBtn").onclick = () => { $("manualSync").classList.toggle("hidden"); };
+
 $("share").onclick = () => {
   let url = $("link").value.trim(); if (!url) return;
   if (!/^https?:\/\//.test(url)) url = "https://" + url;
   $("link").value = "";
   if (playable(url)) load(url, true);
-  else { send({ t: "Show", service: serviceFor(url), title: "", episode: "", link: url }); sys("Le mandaste a tu pareja el enlace para abrirlo en su app."); window.open(url, "_blank", "noopener"); }
+  else {
+    send({ t: "Show", service: serviceFor(url), title: "", episode: "", link: url });
+    sys("Compartiste el enlace para abrirlo en su app.");
+    $("streamingDrawer").open = true; $("manualSync").classList.remove("hidden");
+    window.open(url, "_blank", "noopener");
+  }
 };
-$("closePlayer").onclick = (e) => { e.preventDefault(); clearPlayer(); };
+$("link").addEventListener("keydown", (e) => { if (e.key === "Enter") $("share").click(); });
+$("tryDemo").onclick = () => { load("https://www.youtube.com/watch?v=aqz-KE-bpKQ", true, "Big Buck Bunny (Demo)"); };
+$("closePlayer").onclick = () => clearPlayer();
+$("shareScreenBtn").onclick = startScreenShare;
+$("stopLive").onclick = () => { if (S.active) stopScreen(true); else clearPlayer(); };
+$("unmuteLive").onclick = () => { if (P.el) { P.el.muted = false; P.el.play().catch(() => {}); } $("unmuteLive").classList.add("hidden"); };
+
+const firstUrl = (s) => ((s || "").match(/https?:\/\/[^\s]+/) || [])[0] || "";
+$("paste").onclick = async () => {
+  try {
+    const url = firstUrl(await navigator.clipboard.readText());
+    if (!url) { banner("No hay un enlace copiado. En YouTube: Compartir → Copiar enlace."); return; }
+    $("link").value = url; $("share").click();
+  } catch (e) { $("link").focus(); banner("Mantén presionado el cuadro y elige «Pegar»."); }
+};
+
+$("voiceBtn").onclick = () => startCall(false);
+$("videoBtn").onclick = () => startCall(true);
+$("callAccept").onclick = acceptCall;
+$("callReject").onclick = () => { if (C.pending) send({ t: "RtcReject", to: C.pending.from, mode: "call" }); C.pending = null; updateCallUI(); };
+$("callHangup").onclick = () => endCall(true);
+$("jitsiFallback").onclick = openJitsi;
+$("muteMic").onclick = () => {
+  if (!C.local) return;
+  C.micMuted = !C.micMuted;
+  C.local.getAudioTracks().forEach((t) => { t.enabled = !C.micMuted; });
+  updateCallUI();
+};
+$("toggleCam").onclick = async () => {
+  if (!C.local) return;
+  const vtracks = C.local.getVideoTracks();
+  if (vtracks.length) {
+    C.camOff = !C.camOff;
+    vtracks.forEach((t) => { t.enabled = !C.camOff; });
+    updateCallUI();
+  } else {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: C.facing, width: { ideal: 640 }, height: { ideal: 360 } } });
+      const tr = s.getVideoTracks()[0];
+      C.local.addTrack(tr); C.video = true; C.camOff = false;
+      $("localVid").srcObject = C.local;
+      if (C.pc) {
+        C.pc.addTrack(tr, C.local);
+        const offer = await C.pc.createOffer();
+        await C.pc.setLocalDescription(offer);
+        send({ t: "RtcOffer", to: C.peer, mode: "call", sdp: offer });
+      }
+      updateCallUI();
+    } catch (e) { banner("No se pudo encender la cámara."); }
+  }
+};
+$("flipCam").onclick = async () => {
+  if (!C.local || !C.video) return;
+  C.facing = C.facing === "user" ? "environment" : "user";
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: C.facing, width: { ideal: 640 }, height: { ideal: 360 } } });
+    const newTr = s.getVideoTracks()[0];
+    const oldTr = C.local.getVideoTracks()[0];
+    if (C.pc) {
+      const sender = C.pc.getSenders().find((x) => x.track && x.track.kind === "video");
+      if (sender) await sender.replaceTrack(newTr);
+    }
+    if (oldTr) { oldTr.stop(); C.local.removeTrack(oldTr); }
+    C.local.addTrack(newTr);
+    $("localVid").srcObject = C.local;
+  } catch (e) {}
+};
+
 function sendChat() { const t = $("msg").value.trim(); if (!t) return; send({ t: "Chat", text: t }); addMsg(R.name, t, true); $("msg").value = ""; }
 $("send").onclick = sendChat;
 $("msg").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
-$("copy").onclick = () => { const c = pretty(R.code); (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => banner("Código copiado: " + c), () => prompt("Copia el código:", c)); };
-$("call").onclick = () => {
-  const link = "https://meet.jit.si/JuntosRave-" + hex(sha256(te.encode("juntos-call-v1:" + R.code))).slice(0, 12);
-  send({ t: "Call", link }); sys("Abriste la videollamada. Tu pareja recibió la invitación.");
-  window.open(link, "_blank", "noopener");
+$("copy").onclick = () => {
+  const link = location.href;
+  (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject())
+    .then(() => banner("Enlace de la sala copiado 💞"), () => prompt("Copia el enlace:", link));
 };
-$("leave").onclick = () => { send({ t: "Bye" }); clearPlayer(); R.code = ""; if (R.ws) { const w = R.ws; R.ws = null; w.close(); } R.up = false;
-  $("room").classList.add("hidden"); $("join").classList.remove("hidden"); history.replaceState(null, "", location.pathname); };
+$("leave").onclick = () => {
+  send({ t: "Bye" }); endCall(true); stopScreen(true); clearPlayer();
+  R.code = ""; if (R.ws) { const w = R.ws; R.ws = null; w.close(); } R.up = false;
+  $("room").classList.add("hidden"); $("join").classList.remove("hidden");
+  history.replaceState(null, "", location.pathname);
+};
 
 function enter(codeOverride) {
   const name = $("name").value.trim(), code = normalize(codeOverride || $("code").value);
@@ -596,12 +1245,12 @@ function enter(codeOverride) {
   R.key = sha256(te.encode("juntos-key-v1:" + code));
   R.topic = "juntos-rave/v1/" + hex(sha256(te.encode("juntos-topic-v1:" + code)).subarray(0, 12));
   R.peers = {}; R.maxSeq = 0; R.play = { playing: false, pos: 0, at: nowMs(), seq: 0 };
-  $("log").textContent = ""; $("watching").classList.add("hidden");
+  $("log").textContent = ""; $("watching").classList.add("hidden"); $("manualSync").classList.add("hidden"); $("streamingDrawer").open = false;
   $("roomcode").textContent = "Sala " + pretty(code);
   $("join").classList.add("hidden"); $("room").classList.remove("hidden");
   history.replaceState(null, "", "#c=" + code);
-  sys("Entraste a la sala " + pretty(code) + ". Comparte este enlace con tu pareja: " + location.href);
-  connect(); render(); status();
+  sys("Entraste a la sala " + pretty(code) + ". Toca 📋 arriba para copiar el enlace y enviárselo a tu pareja.");
+  connect(); render(); status(); updateCallUI();
 }
 $("enter").onclick = () => enter();
 $("create").onclick = () => {
@@ -613,7 +1262,15 @@ const params = new URLSearchParams(location.hash.slice(1));
 $("name").value = params.get("n") || localStorage.getItem("juntos-name") || "";
 $("code").value = pretty(normalize(params.get("c") || localStorage.getItem("juntos-code") || ""));
 R.relay = Number(params.get("r")) || 0;
+const query = new URLSearchParams(location.search);
+const sharedUrl = firstUrl(query.get("url") || "") || firstUrl(query.get("text") || "");
 if (params.get("c") && $("name").value) enter();
+else if (sharedUrl && $("name").value && localStorage.getItem("juntos-code")) enter(localStorage.getItem("juntos-code"));
+if (sharedUrl && R.code) {
+  history.replaceState(null, "", location.pathname + "#c=" + R.code);
+  $("link").value = sharedUrl;
+  setTimeout(() => $("share").click(), 300);
+}
 </script>
 </body>
 </html>
