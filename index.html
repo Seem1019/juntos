@@ -86,6 +86,11 @@
   .extbox ol { margin:6px 0 6px 18px; padding:0; }
   .extbox li { margin:5px 0; }
   .extbox .btn { display:inline-block; padding:6px 10px; border-radius:10px; color:#fff; text-decoration:none; font-weight:700; }
+  .tstep { display:flex; gap:10px; align-items:flex-start; margin:8px 0; font-size:15px; line-height:1.35; }
+  .tstep span { flex:none; width:28px; height:28px; border-radius:50%; background:var(--pink); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  body.tablet #manualSync button { font-size:18px; padding:14px 8px; }
+  body.tablet #mTime { font-size:44px; }
+  body.tablet #services a { font-size:16px; padding:14px 6px; }
   .demo-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:2px; }
   .linkish { background:none; color:var(--pink); padding:2px 0; font-size:13px; text-decoration:underline; font-weight:600; }
   #screen iframe, #screen video { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; }
@@ -263,8 +268,11 @@
     <details class="card" id="streamingDrawer">
       <summary>🎬 Netflix, Prime Video, Disney+, Max…</summary>
       <div class="drawer-body">
-        <div class="small muted">
-          <b>En iPhone, iPad y Android:</b> Netflix, Prime, Disney+ y Max bloquean reproducirse dentro de cualquier página web. Si quieren verlos desde el teléfono, abran su app y activen el aviso sincronizado opcional abajo.
+        <div id="tabletSteps" class="hidden">
+          <div class="tstep"><span>1</span><div>Toca tu servicio y abre el <b>mismo episodio</b> que tu pareja. Déjalo en pausa al principio.</div></div>
+          <div class="tstep"><span>2</span><div>Vuelve aquí (mejor: pon Netflix y Juntos <b>en pantalla dividida</b>).</div></div>
+          <div class="tstep"><span>3</span><div>Toca <b>▶ Empezar juntos</b>. Cuando llegue a 0, dale play a tu Netflix. En la compu de tu pareja arranca solo.</div></div>
+          <div class="small muted" style="margin-top:6px">Si alguien pausa, aquí sale un aviso grande con sonido. Los botones de abajo pausan y siguen también el Netflix de la compu.</div>
         </div>
         <div id="extOn" class="extbox ok hidden">✅ <b>Extensión Juntos activa.</b> Toca un servicio: se abre en otra pestaña con tu cuenta y play, pausa y adelantar se copian solos con tu pareja, igual que en la app de escritorio.</div>
         <div id="extOff" class="extbox hidden">
@@ -272,7 +280,7 @@
           <ol>
             <li><a class="btn pink" id="extDl" href="juntos-extension.zip" download>⬇ Descargar extensión</a> y descomprime el archivo.</li>
             <li>Abre <b id="extUrl">chrome://extensions</b> (cópialo en la barra de direcciones) y activa <b>Modo de desarrollador</b>.</li>
-            <li>Toca <b>Cargar descomprimida</b> y elige la carpeta <b>Juntos-extension</b>.</li>
+            <li>Toca <b>Cargar descomprimida</b> y elige la carpeta <b>juntos-extension</b> (la que tiene el archivo manifest.json adentro).</li>
             <li>Vuelve aquí y recarga la página.</li>
           </ol>
           <div class="small muted">Netflix no deja verse dentro de ninguna página ajena; la extensión lo controla en su propia pestaña, con tu cuenta.</div>
@@ -1076,7 +1084,7 @@ function render() {
   $("toggle").textContent = R.play.playing ? "⏸" : "▶";
   $("mTime").textContent = posText;
   $("mState").textContent = label; $("mState").style.color = color;
-  $("mToggle").textContent = R.play.playing ? "⏸ Pausar" : "▶ Play";
+  $("mToggle").textContent = R.play.playing ? "⏸ Pausar" : isPhone ? "▶ Empezar juntos" : "▶ Play";
   const cd = $("countdown");
   if (left !== null) { cd.classList.remove("hidden"); $("cdn").textContent = Math.min(3, Math.ceil(left / 1000)); }
   else cd.classList.add("hidden");
@@ -1159,7 +1167,13 @@ function doToggle() { beep(); const n = nowMs(), p = position(R.play, n); R.play
 function doBack() { const n = nowMs(); setPlay(R.play.playing, position(R.play, n) - 10000, n, "retrocedió"); reconcile(); }
 function doFwd() { const n = nowMs(); setPlay(R.play.playing, position(R.play, n) + 10000, n, "adelantó"); reconcile(); }
 
-$("toggle").onclick = doToggle; $("mToggle").onclick = doToggle;
+$("toggle").onclick = doToggle;
+// On a tablet the person presses play in another app by hand, so "go on" counts 3-2-1 first.
+$("mToggle").onclick = () => {
+  const n = nowMs();
+  if (isPhone && !R.play.playing) { beep(); setPlay(true, position(R.play, n), n + 3600, "inició la cuenta 3-2-1"); reconcile(); }
+  else doToggle();
+};
 $("back").onclick = doBack; $("mBack").onclick = doBack;
 $("fwd").onclick = doFwd; $("mFwd").onclick = doFwd;
 $("resync").onclick = () => { reconcile(true); banner("Sincronizado en " + fmt(position(R.play, nowMs()))); };
@@ -1348,6 +1362,14 @@ function extUI() {
   const ua = navigator.userAgent;
   $("extUrl").textContent = navigator.brave ? "brave://extensions" : /Edg\//.test(ua) ? "edge://extensions" : /OPR\//.test(ua) ? "opera://extensions" : "chrome://extensions";
   if (!isPhone) $("openManualBtn").classList.toggle("hidden", R.ext);
+  else {
+    document.body.classList.add("tablet");
+    $("tabletSteps").classList.remove("hidden");
+    $("openManualBtn").classList.add("hidden");
+    $("manualSync").classList.remove("hidden");
+    $("goto").classList.add("hidden");
+    $("cd").classList.add("hidden");
+  }
 }
 window.addEventListener("message", (e) => {
   if (e.source !== window || !e.data || e.data.__juntosExt !== "hello") return;
@@ -1355,7 +1377,9 @@ window.addEventListener("message", (e) => {
 });
 extUI();
 window.postMessage({ __juntosPage: "ping" }, "*");
-if (!isPhone) $("streamingDrawer").querySelector("summary").textContent = "🎬 Netflix, Prime Video, Disney+, Max… (en la compu, sincronizados solos)";
+$("streamingDrawer").querySelector("summary").textContent = isPhone
+  ? "🎬 Ver Netflix, Prime, Disney+, Max… juntos"
+  : "🎬 Netflix, Prime Video, Disney+, Max… (en la compu, sincronizados solos)";
 
 function enter(codeOverride) {
   const name = $("name").value.trim(), code = normalize(codeOverride || $("code").value);
@@ -1366,7 +1390,7 @@ function enter(codeOverride) {
   R.key = sha256(te.encode("juntos-key-v1:" + code));
   R.topic = "juntos-rave/v1/" + hex(sha256(te.encode("juntos-topic-v1:" + code)).subarray(0, 12));
   R.peers = {}; R.maxSeq = 0; R.play = { playing: false, pos: 0, at: nowMs(), seq: 0 };
-  $("log").textContent = ""; $("watching").classList.add("hidden"); $("manualSync").classList.add("hidden"); $("streamingDrawer").open = false;
+  $("log").textContent = ""; $("watching").classList.add("hidden"); if (!isPhone) $("manualSync").classList.add("hidden"); $("streamingDrawer").open = false;
   $("roomcode").textContent = "Sala " + pretty(code);
   $("join").classList.add("hidden"); $("room").classList.remove("hidden");
   history.replaceState(null, "", "#c=" + code);
