@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100d18">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Juntos">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Juntos</title>
+<style>
+  :root { --pink:#ff4f8b; --violet:#7c4dff; --bg:#100d18; --card:#1b1627; --card2:#28213a; --muted:#a096b9; --good:#50dc8c; --warn:#ffc446; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; background:var(--bg); color:#fff; font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  body { padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .hidden { display:none !important; }
+  button, .btn { font:inherit; color:#fff; border:0; border-radius:14px; padding:12px 14px; background:var(--card2); cursor:pointer; text-decoration:none; display:inline-block; text-align:center; }
+  button:active { transform:scale(.97); }
+  input { font:inherit; color:#fff; background:#0c0a13; border:1px solid #33294a; border-radius:12px; padding:12px; width:100%; }
+  .pink { background:var(--pink); font-weight:700; } .violet { background:var(--violet); font-weight:700; }
+  .muted { color:var(--muted); } .small { font-size:13px; }
+  .card { background:var(--card); border:1px solid #30274a; border-radius:18px; padding:14px; margin:10px 12px; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  /* Join */
+  #join { min-height:100%; display:flex; flex-direction:column; justify-content:center; padding:20px; max-width:520px; margin:0 auto;
+          background:linear-gradient(135deg,#2c1242,#100d18 55%,#3e0e2c); }
+  .logo { font-size:44px; font-weight:800; text-align:center; margin:0; } .logo span { color:var(--pink); }
+  #join label { display:block; margin:14px 0 6px; color:var(--muted); }
+  #join button { width:100%; margin-top:12px; padding:15px; font-size:18px; }
+  /* Room */
+  #room { display:flex; flex-direction:column; min-height:100%; }
+  header { display:flex; align-items:center; gap:8px; padding:10px 12px; background:var(--card); position:sticky; top:0; z-index:3; }
+  header .grow { flex:1; min-width:0; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--warn); display:inline-block; margin-right:6px; }
+  .dot.on { background:var(--good); }
+  #partner { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #stage { margin:10px 12px 0; }
+  #screen { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:14px; overflow:hidden; }
+  #screen iframe, #screen video { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  #screenNote { font-size:13px; color:var(--muted); margin-top:6px; }
+  .clock { text-align:center; }
+  #state { font-weight:700; letter-spacing:.06em; font-size:13px; }
+  #time { font-size:56px; font-weight:800; font-variant-numeric:tabular-nums; margin:0 0 8px; }
+  #toggle { flex:1.6; font-size:20px; }
+  .services { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+  .services a { font-size:14px; font-weight:700; padding:12px 6px; border-radius:12px; color:#fff; text-decoration:none; text-align:center; }
+  #pick { margin-top:10px; }
+  #watching .title { font-weight:700; margin:4px 0 8px; }
+  #chatbox { display:flex; flex-direction:column; margin:0 12px 10px; min-height:260px; flex:1; }
+  #log { flex:1; overflow-y:auto; max-height:45vh; padding:4px 0; -webkit-user-select:text; user-select:text; }
+  .msg { max-width:80%; margin:6px 0; padding:8px 12px; border-radius:14px; background:var(--card2); word-wrap:break-word; }
+  .msg.me { margin-left:auto; background:#782a5a; }
+  .msg b { display:block; color:var(--pink); font-size:12px; }
+  .sys { color:var(--muted); font-style:italic; font-size:13px; margin:6px 0; }
+  .invite { background:#3c1834; border-radius:14px; padding:10px; margin:6px 0; }
+  .invite .btn { margin-top:6px; padding:8px 12px; }
+  .reactions { display:flex; justify-content:space-between; padding:6px 0; }
+  .reactions button { background:none; font-size:24px; padding:4px; }
+  #fx { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:7; }
+  .float { position:absolute; bottom:120px; font-size:42px; animation:up 2.4s ease-out forwards; }
+  @keyframes up { to { transform:translateY(-55vh) scale(1.4); opacity:0; } }
+  #banner { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 70px); transform:translateX(-50%); background:var(--violet);
+            padding:10px 18px; border-radius:22px; font-weight:700; max-width:92%; text-align:center; z-index:8; }
+  .overlay { position:fixed; inset:0; background:rgba(10,8,16,.88); display:flex; flex-direction:column; align-items:center; justify-content:center;
+             z-index:9; text-align:center; padding:24px; }
+  #cdn { font-size:160px; font-weight:800; color:var(--pink); line-height:1; }
+  #alertText { font-size:28px; font-weight:800; margin:10px 0; }
+  #alert button { margin-top:18px; padding:14px 30px; font-size:18px; }
+  /* Tablet / big phone sideways: video and chat side by side */
+  @media (min-width: 900px) {
+    #room { display:grid; grid-template-columns: minmax(0,1fr) 380px; grid-template-rows:auto 1fr; height:100%; }
+    header { grid-column:1 / 3; }
+    #main { overflow-y:auto; }
+    #chatbox { margin:10px 12px; }
+    #log { max-height:none; }
+  }
+</style>
+</head>
+<body>
+<section id="join">
+  <p class="logo">▶<span>▶</span> Juntos</p>
+  <p class="muted" style="text-align:center">Vean juntos a distancia, cada quien con su cuenta. Funciona en iPhone, iPad, Android y computadora.</p>
+  <label for="name">Tu nombre</label>
+  <input id="name" maxlength="24" placeholder="Ej. Ana" autocomplete="nickname">
+  <label for="code">Código de la sala</label>
+  <input id="code" maxlength="12" placeholder="ABCD-EFGH" autocapitalize="characters" style="font-family:monospace;font-size:20px">
+  <button class="pink" id="enter">Entrar a la sala</button>
+  <button id="create">✨ Crear sala nueva</button>
+  <p class="small" id="joinerr" style="color:var(--warn)"></p>
+  <p class="muted small">Tip: en iPhone/iPad toca Compartir → «Agregar a inicio»; en Android, menú ⋮ → «Agregar a pantalla principal». Queda como una app.</p>
+</section>
+
+<section id="room" class="hidden">
+  <header>
+    <div class="grow">
+      <div><b id="roomcode"></b> <button id="copy" style="padding:2px 8px;font-size:14px">📋</button></div>
+      <div class="small muted"><span class="dot" id="dot"></span><span id="partner">Conectando…</span></div>
+    </div>
+    <button class="pink" id="call">📹</button>
+    <button id="leave">Salir</button>
+  </header>
+
+  <div id="main">
+    <div id="stage" class="hidden">
+      <div id="screen"><div id="yt"></div></div>
+      <div id="screenNote">Se sincroniza solo: si uno pausa o adelanta, al otro también. <a href="#" id="closePlayer" style="color:var(--muted)">Cerrar video</a></div>
+    </div>
+
+    <div class="card clock">
+      <div id="state" class="muted">⏸ EN PAUSA</div>
+      <div id="time">00:00</div>
+      <div class="row">
+        <button id="back">⏪ 10 s</button>
+        <button id="toggle" class="pink">▶ Play</button>
+        <button id="fwd">10 s ⏩</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="cd" class="violet">🎬 3-2-1 juntos</button>
+        <button id="goto">Ir a…</button>
+        <button id="match">¿Parejos?</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="watching"></div>
+
+    <div class="card">
+      <b>¿Qué vemos?</b>
+      <div class="small muted">YouTube y enlaces de video se ven aquí dentro, sincronizados. Netflix, Prime, Disney+ y Max se abren en la app de cada uno (en celulares no dejan verse dentro de otra app).</div>
+      <div class="row" id="pick"><input id="link" placeholder="Pega un enlace (YouTube, Netflix…)" style="flex:3"><button class="violet" id="share">Ver juntos</button></div>
+      <div class="services" id="services"></div>
+    </div>
+  </div>
+
+  <div id="chatbox">
+    <div id="log"></div>
+    <div class="reactions" id="reactions"></div>
+    <div class="row"><input id="msg" placeholder="Escribe un mensaje…" maxlength="500" style="flex:3"><button class="violet" id="send">Enviar</button></div>
+  </div>
+</section>
+<div id="fx"></div>
+<div id="banner" class="hidden"></div>
+<div id="countdown" class="overlay hidden"><div id="cdn">3</div><p>Al llegar a cero, ¡play!</p></div>
+<div id="alert" class="overlay hidden"><div style="font-size:60px">⏸</div><div id="alertText"></div><div class="muted" id="alertHint"></div><button class="pink" id="alertOk">Listo</button></div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------- crypto (SHA-256, ChaCha20-Poly1305)
+const te = new TextEncoder(), td = new TextDecoder();
+const ror = (x, n) => (x >>> n) | (x << (32 - n));
+const SHA_K = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function sha256(bytes) {
+  const l = bytes.length, buf = new Uint8Array(((l + 9 + 63) >> 6) << 6);
+  buf.set(bytes); buf[l] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(buf.length - 4, (l * 8) >>> 0); dv.setUint32(buf.length - 8, Math.floor(l / 0x20000000));
+  const H = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);
+  const W = new Uint32Array(64);
+  for (let i = 0; i < buf.length; i += 64) {
+    for (let t = 0; t < 16; t++) W[t] = dv.getUint32(i + t * 4);
+    for (let t = 16; t < 64; t++) {
+      const x = W[t - 15], y = W[t - 2];
+      W[t] = W[t - 16] + (ror(x, 7) ^ ror(x, 18) ^ (x >>> 3)) + W[t - 7] + (ror(y, 17) ^ ror(y, 19) ^ (y >>> 10));
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let t = 0; t < 64; t++) {
+      const t1 = (h + (ror(e, 6) ^ ror(e, 11) ^ ror(e, 25)) + ((e & f) ^ (~e & g)) + SHA_K[t] + W[t]) >>> 0;
+      const t2 = ((ror(a, 2) ^ ror(a, 13) ^ ror(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  }
+  const out = new Uint8Array(32), odv = new DataView(out.buffer);
+  for (let i = 0; i < 8; i++) odv.setUint32(i * 4, H[i]);
+  return out;
+}
+const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+
+const rotl = (v, n) => (v << n) | (v >>> (32 - n));
+function chachaBlock(key, counter, nonce) {
+  const kd = new DataView(key.buffer, key.byteOffset, 32), nd = new DataView(nonce.buffer, nonce.byteOffset, 12);
+  const s = new Uint32Array(16);
+  s[0] = 0x61707865; s[1] = 0x3320646e; s[2] = 0x79622d32; s[3] = 0x6b206574;
+  for (let i = 0; i < 8; i++) s[4 + i] = kd.getUint32(i * 4, true);
+  s[12] = counter;
+  for (let i = 0; i < 3; i++) s[13 + i] = nd.getUint32(i * 4, true);
+  const x = s.slice();
+  const qr = (a, b, c, d) => {
+    x[a] += x[b]; x[d] = rotl(x[d] ^ x[a], 16);
+    x[c] += x[d]; x[b] = rotl(x[b] ^ x[c], 12);
+    x[a] += x[b]; x[d] = rotl(x[d] ^ x[a], 8);
+    x[c] += x[d]; x[b] = rotl(x[b] ^ x[c], 7);
+  };
+  for (let i = 0; i < 10; i++) {
+    qr(0, 4, 8, 12); qr(1, 5, 9, 13); qr(2, 6, 10, 14); qr(3, 7, 11, 15);
+    qr(0, 5, 10, 15); qr(1, 6, 11, 12); qr(2, 7, 8, 13); qr(3, 4, 9, 14);
+  }
+  const out = new Uint8Array(64), od = new DataView(out.buffer);
+  for (let i = 0; i < 16; i++) od.setUint32(i * 4, (x[i] + s[i]) >>> 0, true);
+  return out;
+}
+function chachaXor(key, nonce, data, counter) {
+  const out = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i += 64) {
+    const ks = chachaBlock(key, counter++, nonce);
+    for (let j = 0; j < 64 && i + j < data.length; j++) out[i + j] = data[i + j] ^ ks[j];
+  }
+  return out;
+}
+function leBig(b) { let v = 0n; for (let i = b.length - 1; i >= 0; i--) v = (v << 8n) | BigInt(b[i]); return v; }
+function poly1305(msg, key) {
+  const r = leBig(key.subarray(0, 16)) & 0x0ffffffc0ffffffc0ffffffc0fffffffn;
+  const s = leBig(key.subarray(16, 32)), p = (1n << 130n) - 5n;
+  let acc = 0n;
+  for (let i = 0; i < msg.length; i += 16) {
+    const block = msg.subarray(i, Math.min(i + 16, msg.length));
+    acc = ((acc + leBig(block) + (1n << BigInt(8 * block.length))) * r) % p;
+  }
+  let tag = (acc + s) & ((1n << 128n) - 1n);
+  const out = new Uint8Array(16);
+  for (let i = 0; i < 16; i++) { out[i] = Number(tag & 0xffn); tag >>= 8n; }
+  return out;
+}
+function macData(ct) {
+  const pad = (ct.length + 15) & ~15, m = new Uint8Array(pad + 16), dv = new DataView(m.buffer);
+  m.set(ct, 0); dv.setUint32(pad + 8, ct.length, true);
+  return m;
+}
+function seal(key, nonce, plain) {
+  const otk = chachaBlock(key, 0, nonce).subarray(0, 32);
+  const ct = chachaXor(key, nonce, plain, 1), out = new Uint8Array(ct.length + 16);
+  out.set(ct); out.set(poly1305(macData(ct), otk), ct.length);
+  return out;
+}
+function open(key, nonce, sealed) {
+  if (sealed.length < 16) return null;
+  const ct = sealed.subarray(0, sealed.length - 16), tag = sealed.subarray(sealed.length - 16);
+  const want = poly1305(macData(ct), chachaBlock(key, 0, nonce).subarray(0, 32));
+  let diff = 0; for (let i = 0; i < 16; i++) diff |= want[i] ^ tag[i];
+  return diff ? null : chachaXor(key, nonce, ct, 1);
+}
+
+// ---------------------------------------------------------------- room link (MQTT over WebSocket)
+const RELAYS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081"];
+const normalize = (c) => (c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const pretty = (c) => (c.length === 8 ? c.slice(0, 4) + "-" + c.slice(4) : c);
+const nowMs = () => Date.now();
+const rand = (n) => crypto.getRandomValues(new Uint8Array(n));
+function varLen(n) { const o = []; do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; o.push(b); } while (n > 0); return o; }
+function mqStr(s) { const b = typeof s === "string" ? te.encode(s) : s; return [b.length >> 8, b.length & 255, ...b]; }
+function packet(h, body) { const len = varLen(body.length), out = new Uint8Array(1 + len.length + body.length); out[0] = h; out.set(len, 1); out.set(body, 1 + len.length); return out; }
+
+const R = { me: hex(rand(6)), prefix: rand(4), counter: 1, ws: null, up: false, relay: 0, buf: new Uint8Array(0),
+            peers: {}, play: { playing: false, pos: 0, at: nowMs(), seq: 0 }, maxSeq: 0, code: "", name: "", key: null, topic: "" };
+
+function connect() {
+  const url = RELAYS[R.relay % RELAYS.length];
+  let ws;
+  try { ws = new WebSocket(url, ["mqtt"]); } catch (e) { return retry(); }
+  R.ws = ws; ws.binaryType = "arraybuffer";
+  ws.onopen = () => {
+    ws.send(packet(0x10, [0, 4, 77, 81, 84, 84, 4, 2, 0, 60, ...mqStr("jt" + R.me)]));
+    ws.send(packet(0x82, [0, 1, ...mqStr(R.topic), 0]));
+  };
+  ws.onmessage = (ev) => { const add = new Uint8Array(ev.data), b = new Uint8Array(R.buf.length + add.length); b.set(R.buf); b.set(add, R.buf.length); R.buf = b; drain(); };
+  ws.onclose = () => { if (R.ws === ws) { R.up = false; R.ws = null; status(); retry(); } };
+  ws.onerror = () => {};
+}
+let retryTimer = null;
+function retry() { if (!R.code || retryTimer) return; R.relay++; retryTimer = setTimeout(() => { retryTimer = null; if (R.code) connect(); }, 1800); }
+function drain() {
+  for (;;) {
+    const b = R.buf; if (b.length < 2) return;
+    let len = 0, mult = 1, i = 1;
+    for (; i < 5; i++) { if (i >= b.length) return; len += (b[i] & 127) * mult; if (!(b[i] & 128)) break; mult *= 128; }
+    const start = i + 1, end = start + len;
+    if (b.length < end) return;
+    const kind = b[0], body = b.subarray(start, end);
+    R.buf = b.slice(end);
+    if (kind >> 4 === 2) { if (body[1] === 0) { R.up = true; R.relay = R.relay % RELAYS.length; status(); send({ t: "Hello", wants_state: true }); } }
+    else if (kind >> 4 === 3) onPublish(kind, body);
+  }
+}
+function onPublish(kind, body) {
+  const tl = (body[0] << 8) | body[1];
+  let at = 2 + tl; if ((kind >> 1) & 3) at += 2;
+  const payload = body.subarray(at); if (payload.length < 28) return;
+  const plain = open(R.key, payload.subarray(0, 12), payload.subarray(12)); if (!plain) return;
+  let env; try { env = JSON.parse(td.decode(plain)); } catch (e) { return; }
+  if (!env || env.from === R.me) return;
+  onMessage(env.from, env.name, env.msg);
+}
+function send(msg) {
+  if (!R.ws || !R.up) return;
+  const plain = te.encode(JSON.stringify({ from: R.me, name: R.name, msg }));
+  const nonce = new Uint8Array(12); nonce.set(R.prefix); new DataView(nonce.buffer).setUint32(8, R.counter++);
+  R.ws.send(packet(0x30, [...mqStr(R.topic), ...nonce, ...seal(R.key, nonce, plain)]));
+}
+setInterval(() => { if (R.ws && R.up) R.ws.send(new Uint8Array([0xc0, 0])); }, 20000);
+setInterval(() => { if (R.up) send({ t: "Ping", t0: nowMs() }); }, 4000);
+// Phones drop sockets in the background: reconnect as soon as the page is visible again.
+document.addEventListener("visibilitychange", () => { if (!document.hidden && R.code && !R.ws) connect(); });
+
+// ---------------------------------------------------------------- room logic (same rules as the desktop app)
+const $ = (id) => document.getElementById(id);
+const fmt = (ms) => { const s = Math.floor(Math.max(0, ms) / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60;
+  return (h ? h + ":" + String(m).padStart(2, "0") : String(m).padStart(2, "0")) + ":" + String(x).padStart(2, "0"); };
+const position = (p, now) => (p.playing && now > p.at ? p.pos + (now - p.at) : p.pos);
+const countdown = (p, now) => (p.playing && now < p.at ? p.at - now : null);
+function parseTime(t) { const parts = (t || "").trim().split(/[:. ]+/).filter(Boolean); if (!parts.length || parts.length > 3) return null;
+  let v = 0; for (const p of parts) { if (!/^\d+$/.test(p)) return null; v = v * 60 + Number(p); } return v * 1000; }
+const SERVICES = [
+  ["Netflix", "https://www.netflix.com/", "#e50914", "netflix."], ["Prime Video", "https://www.primevideo.com/", "#00a8e1", "primevideo."],
+  ["Disney+", "https://www.disneyplus.com/", "#1e46d2", "disneyplus."], ["Max", "https://play.max.com/", "#5a3cff", "max.com"],
+  ["YouTube", "https://www.youtube.com/", "#eb1414", "youtu"], ["Crunchyroll", "https://www.crunchyroll.com/", "#f47521", "crunchyroll."],
+];
+const serviceFor = (u) => { try { const h = new URL(u).host; const s = SERVICES.find((x) => h.includes(x[3])); return s ? s[0] : (h.includes("amazon.") ? "Prime Video" : ""); } catch (e) { return ""; } };
+
+/** `fromPlayer`: the video on this screen made the change, so it needs no command back. */
+function setPlay(playing, pos, at, action, fromPlayer) {
+  R.maxSeq += 1;
+  R.play = { playing, pos: Math.max(0, Math.round(pos)), at, seq: R.maxSeq };
+  send({ t: "Playback", playing, pos_ms: R.play.pos, at_ms: at, seq: R.maxSeq, action });
+  if (fromPlayer) P.applied = R.play.seq + ":" + (playing && countdown(R.play, nowMs()) === null);
+  render();
+}
+const peerOffset = (id) => (R.peers[id] ? R.peers[id].offset : 0);
+function onlineNames() { const n = nowMs(); return Object.values(R.peers).filter((p) => n - p.last < 14000).map((p) => p.name); }
+
+function onMessage(from, name, msg) {
+  const fresh = !R.peers[from];
+  const peer = R.peers[from] || (R.peers[from] = { name, last: 0, offset: 0, best: null });
+  peer.name = name; peer.last = nowMs();
+  if (fresh && msg.t !== "Bye") sys(name + " está en la sala 💞");
+  switch (msg.t) {
+    case "Hello":
+      if (msg.wants_state) {
+        send({ t: "Hello", wants_state: false });
+        if (R.maxSeq > 0) { const n = nowMs(); send({ t: "Playback", playing: R.play.playing, pos_ms: Math.round(position(R.play, n)), at_ms: Math.max(n, R.play.at), seq: R.play.seq, action: "sync" }); }
+        if (P.url) send({ t: "Show", service: serviceFor(P.url), title: P.title || "", episode: "", link: P.url });
+      }
+      break;
+    case "Bye": delete R.peers[from]; sys(name + " salió de la sala."); break;
+    case "Chat": addMsg(name, String(msg.text || ""), false); buzz(); break;
+    case "React": floatEmoji(msg.emoji); break;
+    case "Playback": {
+      if (!(msg.seq > R.maxSeq || (msg.seq === R.maxSeq && from > R.me))) return;
+      R.maxSeq = Math.max(R.maxSeq, msg.seq);
+      R.play = { playing: !!msg.playing, pos: Number(msg.pos_ms) || 0, at: Math.round(msg.at_ms - peerOffset(from)), seq: msg.seq };
+      if (msg.action !== "sync") {
+        const text = msg.action.includes("3-2-1") ? name + " " + msg.action : name + " " + msg.action + " en " + fmt(msg.pos_ms);
+        if (P.kind) banner(text);        // the video here follows by itself
+        else alertManual(name, msg);     // watching in another app: say it loudly
+        buzz(true);
+      }
+      reconcile(); render();
+      break;
+    }
+    case "Show": {
+      const url = String(msg.link || "").trim();
+      if (!/^https?:\/\//.test(url)) { if (msg.title) sys(name + " eligió " + msg.title + "."); break; }
+      const what = msg.title || msg.service || "algo";
+      if (playable(url)) { if (url !== P.url) { load(url, false, msg.title); banner(name + " puso " + what); } }
+      else showWatching(name, what, msg.service || serviceFor(url), url);
+      buzz();
+      break;
+    }
+    case "Call": invite(name, msg.link); buzz(true); break;
+    case "Ping": send({ t: "Pong", to: from, t0: msg.t0, t1: nowMs() }); break;
+    case "Pong": {
+      if (msg.to !== R.me) return;
+      const n = nowMs(), rtt = Math.max(0, n - msg.t0), sample = msg.t1 - (msg.t0 + rtt / 2);
+      if (peer.best === null) { peer.offset = sample; peer.best = rtt; }
+      else if (rtt <= peer.best + 40) { peer.offset = peer.offset * 0.7 + sample * 0.3; peer.best = Math.min(peer.best, rtt); }
+      break;
+    }
+  }
+  status();
+}
+
+// ---------------------------------------------------------------- the player on this screen (YouTube or a video link)
+const P = { kind: null, yt: null, el: null, url: "", title: "", applied: "", lastCmd: 0, lastFix: 0, mute: 0, lastPos: -1, lastAt: 0, ytReady: null };
+function ytId(u) {
+  try {
+    const x = new URL(u);
+    if (x.hostname.includes("youtu.be")) return x.pathname.slice(1).split("/")[0];
+    if (x.hostname.includes("youtube.")) return x.searchParams.get("v") || (x.pathname.match(/\/(embed|shorts|live)\/([^/?]+)/) || [])[2] || null;
+  } catch (e) {}
+  return null;
+}
+const isFile = (u) => /\.(mp4|webm|m4v|mov|m3u8)(\?|#|$)/i.test(u);
+const playable = (u) => !!ytId(u) || isFile(u);
+function ytApi() {
+  if (!P.ytReady) P.ytReady = new Promise((res) => {
+    window.onYouTubeIframeAPIReady = res;
+    const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(s);
+  });
+  return P.ytReady;
+}
+function pPos() { try { return P.kind === "yt" ? P.yt.getCurrentTime() * 1000 : P.kind === "video" ? P.el.currentTime * 1000 : -1; } catch (e) { return -1; } }
+function pPlaying() { try { return P.kind === "yt" ? [1, 3].includes(P.yt.getPlayerState()) : P.kind === "video" ? !P.el.paused : false; } catch (e) { return false; } }
+function pApply(playing, pos) {
+  if (!P.kind) return;
+  P.mute = nowMs() + 1500;
+  try {
+    if (Math.abs(pPos() - pos) > 1200) { if (P.kind === "yt") P.yt.seekTo(pos / 1000, true); else P.el.currentTime = pos / 1000; }
+    if (P.kind === "yt") { playing ? P.yt.playVideo() : P.yt.pauseVideo(); }
+    else { playing ? P.el.play().catch(() => {}) : P.el.pause(); }
+  } catch (e) {}
+  P.lastPos = pos; P.lastAt = nowMs();
+}
+function userAction(kind) {
+  if (nowMs() < P.mute || !R.code) return;
+  const n = nowMs(), pos = pPos(); if (pos < 0) return;
+  const counting = countdown(R.play, n) !== null, roomPos = position(R.play, n);
+  if (kind === "play" && (!R.play.playing || counting)) setPlay(true, pos, n, "le dio play", true);
+  else if (kind === "pause" && R.play.playing && !counting) setPlay(false, pos, n, "pausó", true);
+  else if (kind === "seek" && Math.abs(pos - roomPos) > 2000) setPlay(pPlaying(), pos, n, "saltó", true);
+}
+function clearPlayer() {
+  if (P.yt) { try { P.yt.destroy(); } catch (e) {} }
+  P.yt = null; P.el = null; P.kind = null; P.url = ""; P.title = "";
+  $("screen").innerHTML = '<div id="yt"></div>';
+  $("stage").classList.add("hidden");
+}
+async function load(url, share, title) {
+  clearPlayer();
+  P.url = url; P.title = title || ""; P.applied = "";
+  $("stage").classList.remove("hidden");
+  const id = ytId(url);
+  if (id) {
+    P.kind = "yt";
+    await ytApi();
+    P.yt = new YT.Player("yt", {
+      videoId: id, playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
+      events: {
+        onReady: () => { try { P.title = P.title || P.yt.getVideoData().title || ""; } catch (e) {} if (share) shareShow(); reconcile(true); },
+        onStateChange: (e) => { if (e.data === 1) userAction("play"); else if (e.data === 2 || e.data === 0) userAction("pause"); },
+        onError: () => { $("screenNote").textContent = "Este video no se deja ver dentro de otras páginas. Ábranlo en YouTube."; },
+      },
+    });
+  } else {
+    P.kind = "video";
+    const v = document.createElement("video");
+    v.src = url; v.controls = true; v.playsInline = true; v.setAttribute("playsinline", "");
+    v.addEventListener("play", () => userAction("play"));
+    v.addEventListener("pause", () => userAction("pause"));
+    v.addEventListener("seeked", () => userAction("seek"));
+    v.addEventListener("loadedmetadata", () => reconcile(true));
+    $("screen").innerHTML = ""; $("screen").appendChild(v); P.el = v;
+    if (share) shareShow();
+  }
+}
+function shareShow() { send({ t: "Show", service: serviceFor(P.url) || "Video", title: P.title || "", episode: "", link: P.url }); sys("Pusiste un video para los dos."); }
+
+/** Keeps the video here where the room says, like the desktop app does. */
+function reconcile(force) {
+  if (!P.kind || R.maxSeq === 0) return;
+  const n = nowMs(), wantPlaying = R.play.playing && countdown(R.play, n) === null, want = position(R.play, n);
+  const key = R.play.seq + ":" + wantPlaying;
+  if (force || P.applied !== key) { pApply(wantPlaying, want); P.applied = key; P.lastCmd = n; return; }
+  const pos = pPos(); if (pos < 0) return;
+  // a jump made with the player's own bar (YouTube gives no event for it)
+  if (P.kind === "yt" && P.lastPos >= 0 && n > P.mute) {
+    const expected = P.lastPos + (pPlaying() ? n - P.lastAt : 0);
+    if (Math.abs(pos - expected) > 2500) userAction("seek");
+  }
+  P.lastPos = pos; P.lastAt = n;
+  // Phones only let a video start by itself after one tap on it.
+  const blocked = wantPlaying && !pPlaying() && n - P.lastCmd > 2500;
+  $("screenNote").firstChild.textContent = blocked
+    ? "👆 Toca el video una vez para que arranque (el teléfono lo pide solo la primera vez). "
+    : "Se sincroniza solo: si uno pausa o adelanta, al otro también. ";
+  if (n - P.lastCmd > 4000 && n - P.lastFix > 6000 && (pPlaying() !== wantPlaying || Math.abs(pos - want) > 2500)) {
+    pApply(wantPlaying, want); P.lastFix = n;
+  }
+}
+setInterval(() => reconcile(false), 400);
+
+// ---------------------------------------------------------------- UI
+function status() {
+  $("dot").classList.toggle("on", R.up);
+  const names = onlineNames();
+  $("partner").textContent = !R.up ? "Conectando…" : names.length ? "💞 " + names.join(", ") : "Esperando a tu pareja…";
+}
+function render() {
+  const n = nowMs(), left = countdown(R.play, n);
+  $("time").textContent = fmt(position(R.play, n));
+  $("state").textContent = left !== null ? "PREPÁRENSE" : R.play.playing ? "▶ REPRODUCIENDO JUNTOS" : "⏸ EN PAUSA";
+  $("state").style.color = left !== null ? "var(--warn)" : R.play.playing ? "var(--good)" : "var(--muted)";
+  $("toggle").textContent = R.play.playing ? "⏸ Pausar" : "▶ Play";
+  const cd = $("countdown");
+  if (left !== null) { cd.classList.remove("hidden"); $("cdn").textContent = Math.min(3, Math.ceil(left / 1000)); }
+  else cd.classList.add("hidden");
+}
+setInterval(() => { if (R.code) { render(); status(); } }, 200);
+
+function scrollLog() { const l = $("log"); l.scrollTop = l.scrollHeight; }
+function sys(text) { const d = document.createElement("div"); d.className = "sys"; d.textContent = text; $("log").appendChild(d); scrollLog(); }
+function addMsg(who, text, mine) {
+  const d = document.createElement("div"); d.className = "msg" + (mine ? " me" : "");
+  if (!mine) { const b = document.createElement("b"); b.textContent = who; d.appendChild(b); }
+  d.appendChild(document.createTextNode(text)); $("log").appendChild(d); scrollLog();
+}
+function linkButton(text, url, cls) { const a = document.createElement("a"); a.className = "btn " + (cls || "violet"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = text; return a; }
+function invite(who, link) {
+  if (!/^https?:\/\//.test(link || "")) return;
+  const d = document.createElement("div"); d.className = "invite";
+  d.textContent = "📹 " + who + " te invita a una videollamada"; d.appendChild(document.createElement("br"));
+  d.appendChild(linkButton("Unirme", link, "pink")); $("log").appendChild(d); scrollLog();
+}
+function showWatching(who, what, service, url) {
+  const w = $("watching"); w.classList.remove("hidden"); w.textContent = "";
+  const t = document.createElement("div"); t.textContent = "🎬 " + who + " quiere ver contigo:"; w.appendChild(t);
+  const d = document.createElement("div"); d.className = "title"; d.textContent = what; w.appendChild(d);
+  w.appendChild(linkButton("Abrir en mi app de " + (service || "streaming"), url));
+  const h = document.createElement("div"); h.className = "small muted"; h.style.marginTop = "8px";
+  h.textContent = "Ábranlo los dos, pónganlo en el mismo minuto con «Ir a…» y usen «3-2-1 juntos». Si uno pausa, al otro le salta un aviso.";
+  w.appendChild(h);
+  sys(who + " eligió " + what + ".");
+}
+let bannerTimer = null;
+function banner(text) { const b = $("banner"); b.textContent = text; b.classList.remove("hidden"); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.add("hidden"), 4500); }
+function alertManual(name, msg) {
+  if (msg.action.includes("3-2-1")) return; // the countdown screen already says it
+  $("alertText").textContent = name + " " + msg.action + " en " + fmt(msg.pos_ms);
+  $("alertHint").textContent = msg.playing ? "Dale play en tu app ahora." : msg.action === "pausó" ? "Pausa tu app también." : "Ponlo en " + fmt(msg.pos_ms) + " en tu app.";
+  $("alert").classList.remove("hidden");
+}
+$("alertOk").onclick = () => $("alert").classList.add("hidden");
+let audio = null;
+function beep() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + 0.18);
+  } catch (e) {}
+}
+function buzz(strong) { if (navigator.vibrate) navigator.vibrate(strong ? [120, 60, 120] : 120); if (strong) beep(); }
+const REACTIONS = ["❤", "😂", "😮", "😭", "🔥", "👏", "🍿"];
+function floatEmoji(e) {
+  if (!REACTIONS.includes(e)) return;
+  const s = document.createElement("span"); s.className = "float"; s.textContent = e; s.style.left = 10 + Math.random() * 75 + "%";
+  $("fx").appendChild(s); setTimeout(() => s.remove(), 2500);
+}
+for (const e of REACTIONS) {
+  const b = document.createElement("button"); b.textContent = e;
+  b.onclick = () => { send({ t: "React", emoji: e }); floatEmoji(e); };
+  $("reactions").appendChild(b);
+}
+for (const [name, url, color] of SERVICES) {
+  const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = name; a.style.background = color;
+  $("services").appendChild(a);
+}
+
+$("toggle").onclick = () => { beep(); const n = nowMs(), p = position(R.play, n); R.play.playing ? setPlay(false, p, n, "pausó") : setPlay(true, p, n, "le dio play"); reconcile(); };
+$("back").onclick = () => { const n = nowMs(); setPlay(R.play.playing, position(R.play, n) - 10000, n, "retrocedió"); reconcile(); };
+$("fwd").onclick = () => { const n = nowMs(); setPlay(R.play.playing, position(R.play, n) + 10000, n, "adelantó"); reconcile(); };
+$("cd").onclick = () => { const n = nowMs(); setPlay(true, position(R.play, n), n + 3600, "inició la cuenta 3-2-1"); };
+$("goto").onclick = () => { const t = parseTime(prompt("¿A qué tiempo? (ej. 42:10 o 1:02:03)")); if (t !== null) { setPlay(R.play.playing, t, nowMs(), "saltó"); reconcile(); } };
+$("match").onclick = () => {
+  const t = parseTime(prompt("¿Qué tiempo marca tu app ahora mismo? (ej. 42:07)")); if (t === null) return;
+  const d = Math.round((t - position(R.play, nowMs())) / 1000);
+  alert(Math.abs(d) <= 1 ? "¡Perfecto! Van al mismo segundo 💞" : d > 0 ? "Vas " + d + " s adelantado: retrocede " + d + " s." : "Vas " + -d + " s atrasado: adelanta " + -d + " s.");
+};
+$("share").onclick = () => {
+  let url = $("link").value.trim(); if (!url) return;
+  if (!/^https?:\/\//.test(url)) url = "https://" + url;
+  $("link").value = "";
+  if (playable(url)) load(url, true);
+  else { send({ t: "Show", service: serviceFor(url), title: "", episode: "", link: url }); sys("Le mandaste a tu pareja el enlace para abrirlo en su app."); window.open(url, "_blank", "noopener"); }
+};
+$("closePlayer").onclick = (e) => { e.preventDefault(); clearPlayer(); };
+function sendChat() { const t = $("msg").value.trim(); if (!t) return; send({ t: "Chat", text: t }); addMsg(R.name, t, true); $("msg").value = ""; }
+$("send").onclick = sendChat;
+$("msg").addEventListener("keydown", (e) => { if (e.key === "Enter") sendChat(); });
+$("copy").onclick = () => { const c = pretty(R.code); (navigator.clipboard ? navigator.clipboard.writeText(c) : Promise.reject()).then(() => banner("Código copiado: " + c), () => prompt("Copia el código:", c)); };
+$("call").onclick = () => {
+  const link = "https://meet.jit.si/JuntosRave-" + hex(sha256(te.encode("juntos-call-v1:" + R.code))).slice(0, 12);
+  send({ t: "Call", link }); sys("Abriste la videollamada. Tu pareja recibió la invitación.");
+  window.open(link, "_blank", "noopener");
+};
+$("leave").onclick = () => { send({ t: "Bye" }); clearPlayer(); R.code = ""; if (R.ws) { const w = R.ws; R.ws = null; w.close(); } R.up = false;
+  $("room").classList.add("hidden"); $("join").classList.remove("hidden"); history.replaceState(null, "", location.pathname); };
+
+function enter(codeOverride) {
+  const name = $("name").value.trim(), code = normalize(codeOverride || $("code").value);
+  if (!name) { $("joinerr").textContent = "Escribe tu nombre."; return; }
+  if (code.length < 6) { $("joinerr").textContent = "El código tiene 8 letras o números, por ejemplo ABCD-EFGH."; return; }
+  localStorage.setItem("juntos-name", name); localStorage.setItem("juntos-code", code);
+  R.name = name; R.code = code;
+  R.key = sha256(te.encode("juntos-key-v1:" + code));
+  R.topic = "juntos-rave/v1/" + hex(sha256(te.encode("juntos-topic-v1:" + code)).subarray(0, 12));
+  R.peers = {}; R.maxSeq = 0; R.play = { playing: false, pos: 0, at: nowMs(), seq: 0 };
+  $("log").textContent = ""; $("watching").classList.add("hidden");
+  $("roomcode").textContent = "Sala " + pretty(code);
+  $("join").classList.add("hidden"); $("room").classList.remove("hidden");
+  history.replaceState(null, "", "#c=" + code);
+  sys("Entraste a la sala " + pretty(code) + ". Comparte este enlace con tu pareja: " + location.href);
+  connect(); render(); status();
+}
+$("enter").onclick = () => enter();
+$("create").onclick = () => {
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  enter(Array.from(rand(8), (b) => A[b % A.length]).join(""));
+};
+
+const params = new URLSearchParams(location.hash.slice(1));
+$("name").value = params.get("n") || localStorage.getItem("juntos-name") || "";
+$("code").value = pretty(normalize(params.get("c") || localStorage.getItem("juntos-code") || ""));
+R.relay = Number(params.get("r")) || 0;
+if (params.get("c") && $("name").value) enter();
+</script>
+</body>
+</html>
