@@ -81,6 +81,11 @@
   .res img { width:120px; height:68px; object-fit:cover; border-radius:8px; flex:none; background:#000; }
   .res .rt { font-size:14px; font-weight:600; line-height:1.25; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .res .ra { font-size:12px; color:var(--muted); margin-top:3px; }
+  .extbox { background:var(--card2); border-radius:12px; padding:10px 12px; font-size:14px; line-height:1.4; margin:8px 0; }
+  .extbox.ok { border:1px solid var(--good); }
+  .extbox ol { margin:6px 0 6px 18px; padding:0; }
+  .extbox li { margin:5px 0; }
+  .extbox .btn { display:inline-block; padding:6px 10px; border-radius:10px; color:#fff; text-decoration:none; font-weight:700; }
   .demo-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:2px; }
   .linkish { background:none; color:var(--pink); padding:2px 0; font-size:13px; text-decoration:underline; font-weight:600; }
   #screen iframe, #screen video { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; }
@@ -259,8 +264,18 @@
       <summary>🎬 Netflix, Prime Video, Disney+, Max…</summary>
       <div class="drawer-body">
         <div class="small muted">
-          <b>En computadora:</b> usa la app de escritorio Juntos o la extensión de Chrome/Edge para abrir tu cuenta y sincronizar automáticamente.<br>
           <b>En iPhone, iPad y Android:</b> Netflix, Prime, Disney+ y Max bloquean reproducirse dentro de cualquier página web. Si quieren verlos desde el teléfono, abran su app y activen el aviso sincronizado opcional abajo.
+        </div>
+        <div id="extOn" class="extbox ok hidden">✅ <b>Extensión Juntos activa.</b> Toca un servicio: se abre en otra pestaña con tu cuenta y play, pausa y adelantar se copian solos con tu pareja, igual que en la app de escritorio.</div>
+        <div id="extOff" class="extbox hidden">
+          <b>Para que Netflix y los demás se sincronicen solos en esta compu</b> (igual que la app de escritorio), instala la extensión Juntos una vez:
+          <ol>
+            <li><a class="btn pink" id="extDl" href="juntos-extension.zip" download>⬇ Descargar extensión</a> y descomprime el archivo.</li>
+            <li>Abre <b id="extUrl">chrome://extensions</b> (cópialo en la barra de direcciones) y activa <b>Modo de desarrollador</b>.</li>
+            <li>Toca <b>Cargar descomprimida</b> y elige la carpeta <b>Juntos-extension</b>.</li>
+            <li>Vuelve aquí y recarga la página.</li>
+          </ol>
+          <div class="small muted">Netflix no deja verse dentro de ninguna página ajena; la extensión lo controla en su propia pestaña, con tu cuenta.</div>
         </div>
         <div class="services" id="services"></div>
         <button id="openManualBtn" style="width:100%">Abrir barra de aviso 3-2-1 para app externa</button>
@@ -518,6 +533,7 @@ function onMessage(from, name, msg) {
       if (!/^https?:\/\//.test(url)) { if (msg.title) sys(name + " eligió " + msg.title + "."); break; }
       const what = msg.title || msg.service || "un video";
       if (playable(url)) { if (url !== P.url) { load(url, false, msg.title); banner(name + " puso " + what); } }
+      else if (R.ext) { extOpen(url); banner(name + " abrió " + what + ": se abre en otra pestaña, sincronizado"); sys(name + " eligió " + what + "."); }
       else showWatching(name, what, msg.service || serviceFor(url), url);
       buzz();
       break;
@@ -1093,6 +1109,7 @@ function showWatching(who, what, service, url) {
 let bannerTimer = null;
 function banner(text) { const b = $("banner"); b.textContent = text; b.classList.remove("hidden"); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.add("hidden"), 4500); }
 function alertManual(name, msg) {
+  if (R.ext) return;
   if (msg.action.includes("3-2-1")) return;
   $("alertText").textContent = name + " " + msg.action + " en " + fmt(msg.pos_ms);
   $("alertHint").textContent = msg.playing ? "Dale play en tu app ahora." : msg.action === "pausó" ? "Pausa tu app también." : "Ponlo en " + fmt(msg.pos_ms) + " en tu app.";
@@ -1122,7 +1139,14 @@ for (const e of REACTIONS) {
 }
 for (const [name, url, color] of SERVICES) {
   const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = name; a.style.background = color;
-  a.onclick = () => { $("manualSync").classList.remove("hidden"); };
+  a.onclick = (e) => {
+    $("manualSync").classList.remove("hidden");
+    if (!R.ext) return;
+    e.preventDefault();
+    extOpen(url);
+    send({ t: "Show", service: name, title: "", episode: "", link: url });
+    sys("Abriste " + name + " en otra pestaña; tu pareja lo abre también. Elijan el mismo episodio y denle play: se sincroniza solo.");
+  };
   $("services").appendChild(a);
 }
 
@@ -1221,8 +1245,8 @@ $("share").onclick = () => {
   if (playable(url)) load(url, true);
   else {
     send({ t: "Show", service: serviceFor(url), title: "", episode: "", link: url });
-    sys("Compartiste el enlace (no se puede ver aquí dentro).");
-    notInsideNote(url);
+    if (R.ext) { extOpen(url); sys("Abriste " + (serviceFor(url) || "el enlace") + " en otra pestaña, sincronizado solo."); }
+    else { sys("Compartiste el enlace (no se puede ver aquí dentro)."); notInsideNote(url); }
   }
 };
 $("link").addEventListener("input", () => {
@@ -1312,6 +1336,27 @@ $("leave").onclick = () => {
   history.replaceState(null, "", location.pathname);
 };
 
+// ---- the Juntos browser extension (computer only): it opens Netflix & co. in their own tab, with
+// the person's own account, and keeps that video in step with the room, like the desktop app.
+R.ext = false;
+const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+function extJoin() { if (R.ext && R.code && R.name) window.postMessage({ __juntosPage: "join", code: R.code, name: R.name }, "*"); }
+function extOpen(url) { extJoin(); window.postMessage({ __juntosPage: "open", url }, "*"); }
+function extUI() {
+  $("extOn").classList.toggle("hidden", !R.ext);
+  $("extOff").classList.toggle("hidden", R.ext || isPhone);
+  const ua = navigator.userAgent;
+  $("extUrl").textContent = navigator.brave ? "brave://extensions" : /Edg\//.test(ua) ? "edge://extensions" : /OPR\//.test(ua) ? "opera://extensions" : "chrome://extensions";
+  if (!isPhone) $("openManualBtn").classList.toggle("hidden", R.ext);
+}
+window.addEventListener("message", (e) => {
+  if (e.source !== window || !e.data || e.data.__juntosExt !== "hello") return;
+  if (!R.ext) { R.ext = true; extUI(); extJoin(); }
+});
+extUI();
+window.postMessage({ __juntosPage: "ping" }, "*");
+if (!isPhone) $("streamingDrawer").querySelector("summary").textContent = "🎬 Netflix, Prime Video, Disney+, Max… (en la compu, sincronizados solos)";
+
 function enter(codeOverride) {
   const name = $("name").value.trim(), code = normalize(codeOverride || $("code").value);
   if (!name) { $("joinerr").textContent = "Escribe tu nombre."; return; }
@@ -1327,6 +1372,7 @@ function enter(codeOverride) {
   history.replaceState(null, "", "#c=" + code);
   sys("Entraste a la sala " + pretty(code) + ". Toca 📋 arriba para copiar el enlace y enviárselo a tu pareja.");
   connect(); render(); status(); updateCallUI();
+  extJoin();
 }
 $("enter").onclick = () => enter();
 $("create").onclick = () => {
