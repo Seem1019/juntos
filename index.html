@@ -91,6 +91,9 @@
   body.tablet #manualSync button { font-size:18px; padding:14px 8px; }
   body.tablet #mTime { font-size:44px; }
   body.tablet #services a { font-size:16px; padding:14px 6px; }
+  body.native #screen:not(.empty) { aspect-ratio:auto; background:transparent; border:0; }
+  body.native #screen:not(.empty) #player { display:none; }
+  body.native #tryDemo, body.native #shareScreenBtn { display:none; }
   .demo-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:2px; }
   .linkish { background:none; color:var(--pink); padding:2px 0; font-size:13px; text-decoration:underline; font-weight:600; }
   #screen iframe, #screen video { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; }
@@ -262,6 +265,14 @@
       <div id="screenNote" class="hidden"></div>
     </div>
 
+        <div id="getApp" class="extbox ok hidden" style="margin:10px 0">
+          <b>📲 Mejor con la app Juntos para Android</b> (tablet o celular): Netflix, Prime, Disney+ y los demás se abren <b>dentro de la app</b> con tu cuenta y se sincronizan solos, como en la compu.
+          <ol>
+            <li><a class="btn pink" href="juntos.apk" download>⬇ Descargar app Juntos</a></li>
+            <li>Ábrela desde las descargas. Si Android pregunta, permite «instalar apps de este origen».</li>
+            <li>Abre Juntos y entra con el mismo código de sala.</li>
+          </ol>
+        </div>
     <div class="card hidden" id="watching"></div>
 
     <!-- Collapsible Netflix / Prime / Disney+ / Max section -->
@@ -648,6 +659,7 @@ window.addEventListener("message", (ev) => {
 });
 
 function pPos() {
+  if (P.kind === "native") return P.nPos < 0 ? -1 : P.nPos + (P.nPlay ? nowMs() - P.nAt : 0);
   try {
     if (P.kind === "yt") return P.yt.getCurrentTime() * 1000;
     if (P.kind === "video") return P.el.currentTime * 1000;
@@ -656,6 +668,7 @@ function pPos() {
   return -1;
 }
 function pPlaying() {
+  if (P.kind === "native") return P.nPlay;
   try {
     if (P.kind === "yt") return [1, 3].includes(P.yt.getPlayerState());
     if (P.kind === "video") return !P.el.paused;
@@ -666,6 +679,7 @@ function pPlaying() {
 function pApply(playing, pos) {
   if (!P.kind || P.kind === "screen" || P.kind === "embed") return;
   P.mute = nowMs() + 1500;
+  if (P.kind === "native") { try { AndroidJuntos.apply(!!playing, Math.round(pos)); } catch (e) {} P.lastPos = pos; P.lastAt = nowMs(); return; }
   try {
     if (P.kind === "yt") {
       if (Math.abs(pPos() - pos) > 1200) P.yt.seekTo(pos / 1000, true);
@@ -695,6 +709,7 @@ function setNote(text) {
   else { n.textContent = ""; n.classList.add("hidden"); }
 }
 function clearPlayer() {
+  if (P.kind === "native") { try { AndroidJuntos.closeVideo(); } catch (e) {} }
   if (P.yt) { try { P.yt.destroy(); } catch (e) {} }
   if (P.hls) { try { P.hls.destroy(); } catch (e) {} }
   P.yt = null; P.el = null; P.hls = null; P.iframe = null; P.kind = null; P.url = ""; P.title = ""; P.vPos = -1; P.vPlay = false;
@@ -706,6 +721,14 @@ function clearPlayer() {
 }
 async function load(url, share, title) {
   if (S.active) stopScreen(true);
+  if (NATIVE) {
+    // The Android app plays everything (Netflix, YouTube…) in its own player above this page.
+    P.kind = "native"; P.url = url; P.title = title || ""; P.applied = ""; P.nPos = -1; P.nPlay = false; P.nAt = nowMs();
+    $("screen").classList.remove("empty"); $("bar").classList.remove("hidden"); $("watching").classList.add("hidden"); setNote("");
+    try { AndroidJuntos.openVideo(url); } catch (e) {}
+    if (share) shareShow();
+    return;
+  }
   clearPlayer();
   P.url = url; P.title = title || ""; P.applied = "";
   $("screen").classList.remove("empty");
@@ -793,7 +816,7 @@ function reconcile(force) {
     if (Math.abs(pos - expected) > 2500) userAction("seek");
   }
   P.lastPos = pos; P.lastAt = n;
-  const blocked = wantPlaying && !pPlaying() && n - P.lastCmd > 2500;
+  const blocked = P.kind !== "native" && wantPlaying && !pPlaying() && n - P.lastCmd > 2500;
   setNote(blocked ? "👆 Toca el video una vez para que arranque (el teléfono lo pide solo la primera vez)." : "");
   if (n - P.lastCmd > 4000 && n - P.lastFix > 6000 && (pPlaying() !== wantPlaying || Math.abs(pos - want) > 2500)) {
     pApply(wantPlaying, want); P.lastFix = n;
@@ -1353,10 +1376,26 @@ $("leave").onclick = () => {
 // ---- the Juntos browser extension (computer only): it opens Netflix & co. in their own tab, with
 // the person's own account, and keeps that video in step with the room, like the desktop app.
 R.ext = false;
-const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
-function extJoin() { if (R.ext && R.code && R.name) window.postMessage({ __juntosPage: "join", code: R.code, name: R.name }, "*"); }
-function extOpen(url) { extJoin(); window.postMessage({ __juntosPage: "open", url }, "*"); }
+const NATIVE = typeof window.AndroidJuntos !== "undefined";
+const isPhone = !NATIVE && (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)));
+// Called by the Android app with what its player is doing: {t: tick|play|pause|seek, pos, playing, url, title}.
+window.juntosNative = {
+  onVideo(m) {
+    if (P.kind !== "native" || !m) return;
+    if (m.pos >= 0) { P.nPos = m.pos; P.nPlay = !!m.playing; P.nAt = nowMs(); }
+    if (m.title && !P.title) P.title = m.title;
+    if (m.url) P.nUrl = m.url;
+    if (m.t !== "tick") userAction(m.t);
+  },
+};
+if (NATIVE) { R.ext = true; document.body.classList.add("native"); }
+function extJoin() { if (NATIVE) return; if (R.ext && R.code && R.name) window.postMessage({ __juntosPage: "join", code: R.code, name: R.name }, "*"); }
+function extOpen(url) {
+  if (NATIVE) { load(url, false); return; }
+  extJoin(); window.postMessage({ __juntosPage: "open", url }, "*");
+}
 function extUI() {
+  if (NATIVE) $("extOn").innerHTML = "✅ <b>App Juntos.</b> Toca un servicio: se abre arriba con tu cuenta y play, pausa y adelantar se copian solos con tu pareja.";
   $("extOn").classList.toggle("hidden", !R.ext);
   $("extOff").classList.toggle("hidden", R.ext || isPhone);
   const ua = navigator.userAgent;
@@ -1364,6 +1403,7 @@ function extUI() {
   if (!isPhone) $("openManualBtn").classList.toggle("hidden", R.ext);
   else {
     document.body.classList.add("tablet");
+    if (/Android/i.test(navigator.userAgent)) { $("getApp").classList.remove("hidden"); }
     $("tabletSteps").classList.remove("hidden");
     $("openManualBtn").classList.add("hidden");
     $("manualSync").classList.remove("hidden");
@@ -1377,7 +1417,9 @@ window.addEventListener("message", (e) => {
 });
 extUI();
 window.postMessage({ __juntosPage: "ping" }, "*");
-$("streamingDrawer").querySelector("summary").textContent = isPhone
+$("streamingDrawer").querySelector("summary").textContent = NATIVE
+  ? "🎬 Netflix, Prime Video, Disney+, Max… (se abren arriba, sincronizados)"
+  : isPhone
   ? "🎬 Ver Netflix, Prime, Disney+, Max… juntos"
   : "🎬 Netflix, Prime Video, Disney+, Max… (en la compu, sincronizados solos)";
 
