@@ -91,12 +91,52 @@
   body.tablet #manualSync button { font-size:18px; padding:14px 8px; }
   body.tablet #mTime { font-size:44px; }
   body.tablet #services a { font-size:16px; padding:14px 6px; }
-  body.native #screen:not(.empty) { aspect-ratio:auto; background:transparent; border:0; }
-  body.native #screen:not(.empty) #player { display:none; }
+  body.native #screen.native-video { aspect-ratio:auto; background:transparent; border:0; }
+  body.native #screen.native-video #player { display:none; }
   body.native #tryDemo, body.native #shareScreenBtn { display:none; }
   .demo-row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:2px; }
   .linkish { background:none; color:var(--pink); padding:2px 0; font-size:13px; text-decoration:underline; font-weight:600; }
-  #screen iframe, #screen video { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; }
+  #screen iframe, #screen video { position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; object-fit:contain; }
+  .host-tip { background:rgba(124,77,255,.14); border:1px solid #4d3685; border-radius:12px; padding:9px 11px; font-size:12.5px; line-height:1.4; color:#e5dcf8; }
+  #shareScreenBtn.highlight { background:var(--pink); box-shadow:0 0 0 2px rgba(255,79,139,.45); }
+
+  /* Rave Full-Viewport Cinema Mode (video + translucent live chat + reactions + voice mic) */
+  #cinemaHud { display:none; position:absolute; inset:0; z-index:4; pointer-events:none; flex-direction:column; justify-content:space-between; }
+  body.cinema { overflow:hidden; }
+  body.cinema header, body.cinema #callbar, body.cinema #watching, body.cinema #streamingDrawer, body.cinema #getApp, body.cinema #chatbox { display:none !important; }
+  body.cinema #stage { position:fixed; inset:0; z-index:20; margin:0; background:#000; display:flex; flex-direction:column; }
+  body.cinema #screen { flex:1; width:100%; height:100%; aspect-ratio:auto; border:0; border-radius:0; }
+  body.cinema #bar, body.cinema #liveBar, body.cinema #screenNote { display:none !important; }
+  body.cinema #cinemaHud { display:flex; }
+  #cinemaTop { pointer-events:auto; display:flex; align-items:center; gap:6px; padding:calc(env(safe-area-inset-top) + 10px) 12px 18px;
+               background:linear-gradient(180deg, rgba(10,8,16,.84) 0%, rgba(10,8,16,0) 100%); transition:opacity .22s; }
+  #cinemaTop .grow { flex:1; min-width:0; font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 4px #000; }
+  #cinemaTop button { padding:7px 10px; font-size:13px; border-radius:10px; background:rgba(27,22,39,.78); backdrop-filter:blur(6px); }
+  #cinemaTop button.on { background:var(--good); color:#0b1710; }
+  #cinemaTop button.pink { background:var(--pink); }
+  #bigUnmute { pointer-events:auto; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:6;
+               background:rgba(255,79,139,.94); color:#fff; padding:14px 22px; border-radius:18px; font-size:16px; font-weight:800;
+               box-shadow:0 8px 28px rgba(0,0,0,.6); }
+  #cinemaFeed { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:0 12px 8px; margin-top:auto; pointer-events:none; max-height:42vh; overflow:hidden; }
+  #cinemaFeed.off { display:none; }
+  .cbubble { background:rgba(16,13,24,.64); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,.12);
+             border-radius:12px; padding:6px 10px; font-size:13.5px; line-height:1.3; max-width:min(78vw,380px); word-wrap:break-word;
+             box-shadow:0 2px 10px rgba(0,0,0,.35); transition:opacity .45s; }
+  .cbubble b { color:var(--pink); margin-right:5px; font-size:12.5px; }
+  .cbubble.me b { color:#9c7bff; }
+  .cbubble.fade { opacity:0; }
+  #cinemaBottom { pointer-events:auto; display:flex; flex-direction:column; gap:7px; padding:14px 12px calc(env(safe-area-inset-bottom) + 10px);
+                  background:linear-gradient(0deg, rgba(10,8,16,.88) 0%, rgba(10,8,16,.55) 68%, rgba(10,8,16,0) 100%); transition:opacity .22s; }
+  #cinemaSyncRow { display:flex; align-items:center; gap:6px; }
+  #cinemaSyncRow button { padding:6px 10px; font-size:14px; border-radius:9px; background:rgba(40,33,58,.8); }
+  #cinemaSyncRow #cinemaToggle { background:var(--pink); min-width:44px; }
+  #cinemaTime { font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; margin-left:4px; text-shadow:0 1px 4px #000; }
+  #cinemaReacts { display:flex; justify-content:space-between; gap:4px; }
+  #cinemaReacts button { flex:1; background:rgba(27,22,39,.62); border:1px solid rgba(255,255,255,.08); font-size:19px; padding:5px 2px; border-radius:10px; }
+  #cinemaCompose { display:flex; gap:7px; }
+  #cinemaCompose input { flex:1; background:rgba(12,10,19,.78); border:1px solid rgba(255,255,255,.18); padding:9px 12px; font-size:14px; }
+  #cinemaCompose button { padding:9px 14px; }
+  #cinemaHud.quiet #cinemaTop, #cinemaHud.quiet #cinemaBottom { opacity:0; pointer-events:none; }
 
   /* Slim Player Bar (ONLY shown while a video is loaded) */
   #bar { display:flex; align-items:center; gap:6px; margin-top:8px; background:var(--card); border:1px solid #2e2547; border-radius:14px; padding:6px 8px; }
@@ -139,13 +179,13 @@
   .reactions button { background:none; font-size:22px; padding:4px; }
 
   /* Effects & Overlays */
-  #fx { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:10; }
+  #fx { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:30; }
   .float { position:absolute; bottom:100px; font-size:40px; animation:up 2.3s ease-out forwards; }
   @keyframes up { to { transform:translateY(-55vh) scale(1.4); opacity:0; } }
   #banner { position:fixed; left:50%; top:calc(env(safe-area-inset-top) + 60px); transform:translateX(-50%); background:var(--violet);
-            padding:9px 16px; border-radius:20px; font-weight:700; font-size:14px; max-width:92%; text-align:center; z-index:11; box-shadow:0 6px 24px rgba(0,0,0,.45); }
+            padding:9px 16px; border-radius:20px; font-weight:700; font-size:14px; max-width:92%; text-align:center; z-index:31; box-shadow:0 6px 24px rgba(0,0,0,.45); }
   .overlay { position:fixed; inset:0; background:rgba(10,8,16,.88); display:flex; flex-direction:column; align-items:center; justify-content:center;
-             z-index:12; text-align:center; padding:24px; }
+             z-index:32; text-align:center; padding:24px; }
   #cdn { font-size:150px; font-weight:800; color:var(--pink); line-height:1; }
   #alertText { font-size:26px; font-weight:800; margin:10px 0; }
   #alert button { margin-top:18px; padding:14px 30px; font-size:18px; }
@@ -230,8 +270,9 @@
           </div>
           <div class="quick">
             <button id="paste">📋 Pegar enlace</button>
-            <button id="shareScreenBtn" class="violet hidden" title="Transmite una pestaña o ventana en vivo a tu pareja">🖥 Compartir pantalla</button>
+            <button id="shareScreenBtn" class="violet hidden" title="Transmite Netflix o una pestaña en vivo al iPhone/iPad de tu pareja">🎬 Transmitir Netflix / Pestaña</button>
           </div>
+          <div id="hostTip" class="host-tip hidden">Para transmitir <b>Netflix</b> al iPhone/iPad de tu novia sin pantalla negra: abre Netflix en otra pestaña (en Chrome/Edge desactiva «Aceleración de gráficos» en Configuración → Sistema, o usa Firefox) y al compartir elige esa pestaña marcando <b>«Compartir audio de la pestaña»</b>.</div>
           <div id="searchNote" class="small muted hidden"></div>
           <div id="results" class="results"></div>
           <div class="demo-row">
@@ -240,6 +281,31 @@
           </div>
         </div>
         <div id="player"><div id="yt"></div></div>
+        <button id="bigUnmute" class="hidden">🔊 Toca aquí para activar el sonido</button>
+        <div id="cinemaHud">
+          <div id="cinemaTop">
+            <span class="grow" id="cinemaTitle">🎬 Viendo juntos</span>
+            <button id="cinemaUnmute" class="pink hidden" title="Activar sonido">🔊 Sonido</button>
+            <button id="cinemaMicBtn" title="Llamada de voz / Micrófono">🎙️</button>
+            <button id="cinemaChatToggle" title="Mostrar/ocultar chat sobre el video">💬</button>
+            <button id="cinemaFsBtn" title="Pantalla completa">⛶</button>
+            <button id="cinemaExit" title="Salir del modo cine">✕ Salir</button>
+          </div>
+          <div id="cinemaFeed"></div>
+          <div id="cinemaBottom">
+            <div id="cinemaSyncRow" class="hidden">
+              <button id="cinemaBack" title="Atrás 10 s">⏪</button>
+              <button id="cinemaToggle" title="Play / Pausa">▶</button>
+              <button id="cinemaFwd" title="Adelante 10 s">⏩</button>
+              <span id="cinemaTime">00:00</span>
+            </div>
+            <div id="cinemaReacts"></div>
+            <div id="cinemaCompose">
+              <input id="cinemaMsg" placeholder="Comentar encima del video…" maxlength="500">
+              <button id="cinemaSend" class="pink">Enviar</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Compact video sync bar (ONLY visible while a synced video is loaded) -->
@@ -252,6 +318,7 @@
           <div id="state" class="muted">EN PAUSA</div>
         </div>
         <button id="resync" title="Volver a sincronizar ahora">🔄</button>
+        <button id="cinemaBtn" class="violet" title="Modo cine con chat sobre el video">🎬 Cine</button>
         <button id="fullBtn" class="hidden" title="Pantalla completa">⛶</button>
         <button id="closePlayer" title="Elegir otro video">✕</button>
       </div>
@@ -260,6 +327,7 @@
       <div id="liveBar" class="hidden">
         <span class="grow" id="liveText">🖥 Pantalla en vivo</span>
         <button id="unmuteLive" class="pink hidden">🔊 Activar sonido</button>
+        <button id="liveCinemaBtn" class="violet">🎬 Cine</button>
         <button id="stopLive" class="danger">Detener</button>
       </div>
 
@@ -688,25 +756,38 @@ function pPlaying() {
 }
 function pApply(playing, pos) {
   if (!P.kind || P.kind === "screen" || P.kind === "embed") return;
-  P.mute = nowMs() + 1500;
-  if (P.kind === "native") { try { AndroidJuntos.apply(!!playing, Math.round(pos)); } catch (e) {} P.lastPos = pos; P.lastAt = nowMs(); return; }
+  P.cmdPlaying = !!playing;
+  if (P.kind === "native") { P.mute = nowMs() + 1500; try { AndroidJuntos.apply(!!playing, Math.round(pos)); } catch (e) {} P.lastPos = pos; P.lastAt = nowMs(); return; }
+  let moved = false;
   try {
     if (P.kind === "yt") {
-      if (Math.abs(pPos() - pos) > 1200) P.yt.seekTo(pos / 1000, true);
-      playing ? P.yt.playVideo() : P.yt.pauseVideo();
+      // playVideo() while YouTube is still loading a jump cancels the jump and resumes from the
+      // old spot, so only press play when the player is neither playing nor loading.
+      const st = P.yt.getPlayerState(), going = st === 1 || st === 3;
+      if (Math.abs(pPos() - pos) > 1200) { P.yt.seekTo(pos / 1000, true); moved = true; }
+      if (!playing && (going || moved)) { P.yt.pauseVideo(); moved = true; }
+      else if (playing && !going) { P.yt.playVideo(); moved = true; }
     } else if (P.kind === "video") {
-      if (Math.abs(pPos() - pos) > 1200) P.el.currentTime = pos / 1000;
-      playing ? P.el.play().catch(() => {}) : P.el.pause();
+      if (Math.abs(pPos() - pos) > 1200) { P.el.currentTime = pos / 1000; moved = true; }
+      if (playing && P.el.paused) { P.el.play().catch(() => {}); moved = true; }
+      else if (!playing && !P.el.paused) { P.el.pause(); moved = true; }
     } else if (P.kind === "vimeo") {
       if (P.vPos < 0 || Math.abs(P.vPos - pos) > 1200) { vimeoPost("seekTo", pos / 1000); P.vPos = pos; }
       vimeoPost(playing ? "play" : "pause");
-      P.vPlay = playing;
+      P.vPlay = playing; moved = true;
     }
   } catch (e) {}
+  // Only a player we really moved sends back echoes to ignore. When it was already where the
+  // room wants it, the next thing it reports is a person, and must not be swallowed.
+  if (moved) { P.mute = nowMs() + 1500; P.sawPlay = false; }
   P.lastPos = pos; P.lastAt = nowMs();
 }
 function userAction(kind) {
-  if (nowMs() < P.mute || !R.code) return;
+  if (kind === "play") P.sawPlay = true;
+  // Right after the room moves the player, the player's own echoes are ignored. A pause still
+  // counts when the player was told to play, really played, and then stopped: that was a person.
+  const realPause = kind === "pause" && P.cmdPlaying && P.sawPlay;
+  if ((nowMs() < P.mute && !realPause) || !R.code) return;
   const n = nowMs(), pos = pPos(); if (pos < 0) return;
   const counting = countdown(R.play, n) !== null, roomPos = position(R.play, n);
   if (kind === "play" && (!R.play.playing || counting)) setPlay(true, pos, n, "le dio play", true);
@@ -725,8 +806,13 @@ function clearPlayer() {
   P.yt = null; P.el = null; P.hls = null; P.iframe = null; P.kind = null; P.url = ""; P.title = ""; P.vPos = -1; P.vPlay = false;
   $("player").innerHTML = '<div id="yt"></div>';
   $("screen").classList.add("empty");
+  $("screen").classList.remove("native-video");
   $("bar").classList.add("hidden");
   $("liveBar").classList.add("hidden");
+  $("bigUnmute").classList.add("hidden");
+  $("cinemaUnmute").classList.add("hidden");
+  if (NATIVE) { try { AndroidJuntos.setStreamMode(false); } catch (e) {} }
+  enterCinema(false);
   setNote("");
 }
 async function load(url, share, title) {
@@ -734,8 +820,8 @@ async function load(url, share, title) {
   if (NATIVE) {
     // The Android app plays everything (Netflix, YouTube…) in its own player above this page.
     P.kind = "native"; P.url = url; P.title = title || ""; P.applied = ""; P.nPos = -1; P.nPlay = false; P.nAt = nowMs();
-    $("screen").classList.remove("empty"); $("bar").classList.remove("hidden"); $("watching").classList.add("hidden"); setNote("");
-    try { AndroidJuntos.openVideo(url); } catch (e) {}
+    $("screen").classList.remove("empty"); $("screen").classList.add("native-video"); $("bar").classList.remove("hidden"); $("watching").classList.add("hidden"); setNote("");
+    try { AndroidJuntos.setStreamMode(false); AndroidJuntos.openVideo(url); } catch (e) {}
     if (share) shareShow();
     return;
   }
@@ -812,6 +898,9 @@ async function load(url, share, title) {
   }
 }
 function shareShow() {
+  // A video someone just picked starts from the beginning, paused, for both: not at the minute the
+  // previous video had reached.
+  setPlay(false, 0, nowMs(), "sync");
   send({ t: "Show", service: serviceFor(P.url) || "Video", title: P.title || "", episode: "", link: P.url });
   sys("Pusiste un video para los dos.");
 }
@@ -823,12 +912,17 @@ function reconcile(force) {
   const pos = pPos(); if (pos < 0) return;
   if (P.kind === "yt" && P.lastPos >= 0 && n > P.mute) {
     const expected = P.lastPos + (pPlaying() ? n - P.lastAt : 0);
-    if (Math.abs(pos - expected) > 2500) userAction("seek");
+    // A jump made in the player: announce it and stop here. The checks below still hold the
+    // room's position from before the jump and would drag the video back to it.
+    if (Math.abs(pos - expected) > 2500) { P.lastPos = pos; P.lastAt = n; userAction("seek"); return; }
   }
   P.lastPos = pos; P.lastAt = n;
   const blocked = P.kind !== "native" && wantPlaying && !pPlaying() && n - P.lastCmd > 2500;
   setNote(blocked ? "👆 Toca el video una vez para que arranque (el teléfono lo pide solo la primera vez)." : "");
-  if (n - P.lastCmd > 4000 && n - P.lastFix > 6000 && (pPlaying() !== wantPlaying || Math.abs(pos - want) > 2500)) {
+  // A player still loading (YouTube state 3, a video still seeking) hasn't settled: someone may
+  // have just pressed play or jumped, and it only says so once loaded. Correcting it now would undo that.
+  const loading = (P.kind === "yt" && P.yt.getPlayerState() === 3) || (P.kind === "video" && P.el.seeking);
+  if (!loading && n - P.lastCmd > 4000 && n - P.lastFix > 6000 && (pPlaying() !== wantPlaying || Math.abs(pos - want) > 2500)) {
     pApply(wantPlaying, want); P.lastFix = n;
   }
 }
@@ -849,6 +943,11 @@ function updateCallUI() {
   $("callActive").classList.toggle("hidden", !C.active);
   $("voiceBtn").classList.toggle("on", C.active && !C.video);
   $("videoBtn").classList.toggle("on", C.active && C.video);
+  const cm = $("cinemaMicBtn");
+  if (cm) {
+    cm.classList.toggle("on", C.active && !C.micMuted);
+    cm.textContent = !C.active ? "🎙️" : C.micMuted ? "🔇" : "🎙️";
+  }
   if (C.active) {
     const hasLocalVid = C.local && C.local.getVideoTracks().some((t) => t.enabled && t.readyState === "live");
     const rv = $("remoteVid");
@@ -862,6 +961,7 @@ function updateCallUI() {
     $("toggleCam").textContent = C.camOff || !C.video ? "🚫" : "📷";
     $("flipCam").classList.toggle("hidden", !C.video || C.camOff);
   }
+  pushNativeState(true);
 }
 
 async function getMedia(wantVideo) {
@@ -882,9 +982,13 @@ function makeCallPC(peerId) {
   C.iceQueue = [];
   if (C.local) C.local.getTracks().forEach((tr) => pc.addTrack(tr, C.local));
   pc.onicecandidate = (e) => { if (e.candidate) send({ t: "RtcIce", to: peerId, mode: "call", candidate: e.candidate }); };
+  const callStream = new MediaStream();
+  $("remoteVid").srcObject = callStream;
   pc.ontrack = (e) => {
-    const stream = e.streams[0] || new MediaStream([e.track]);
-    $("remoteVid").srcObject = stream;
+    const tracks = e.streams[0] ? e.streams[0].getTracks() : [e.track];
+    for (const tr of tracks) {
+      if (!callStream.getTracks().some((x) => x.id === tr.id)) callStream.addTrack(tr);
+    }
     $("remoteVid").play().catch(() => {});
     updateCallUI();
   };
@@ -1028,22 +1132,40 @@ async function startScreenShare() {
     banner("Tu navegador no soporta compartir pantalla."); return;
   }
   const peers = onlinePeers();
-  if (!peers.length) { banner("Espera a que tu pareja entre a la sala para compartir tu pantalla."); return; }
+  if (!peers.length) { banner("Espera a que tu pareja entre a la sala para transmitir."); return; }
+  let stream;
   try {
-    const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 } }, audio: true });
+    try {
+      stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: { ideal: 30, max: 30 }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+    } catch (err) {
+      if (err && (err.name === "OverconstrainedError" || err.name === "TypeError")) {
+        stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 30 } }, audio: true });
+      } else {
+        throw err;
+      }
+    }
     clearPlayer();
-    S.active = true; S.host = true; S.stream = stream; S.peer = peers[0][0]; S.peerName = peers[0][1].name;
+    S.active = true; S.host = true; S.stream = stream; S.peer = peers[0][0]; S.peerName = peers[0][1].name; S.iceRestarted = false;
     P.kind = "screen";
     $("screen").classList.remove("empty");
+    $("screen").classList.remove("native-video");
+    const vt = stream.getVideoTracks()[0];
+    if (vt && "contentHint" in vt) { try { vt.contentHint = "motion"; } catch (e) {} }
     const v = document.createElement("video");
-    v.srcObject = stream; v.muted = true; v.autoplay = true; v.playsInline = true; v.controls = true;
+    v.srcObject = stream; v.muted = true; v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", "");
     $("player").innerHTML = ""; $("player").appendChild(v); P.el = v;
     $("liveBar").classList.remove("hidden");
-    $("liveText").textContent = "🖥 Estás compartiendo tu pantalla con " + S.peerName;
+    const hasAudio = stream.getAudioTracks().length > 0;
+    $("liveText").textContent = (hasAudio ? "🎬 Transmitiendo con audio a " : "⚠ Transmitiendo SIN audio a ") + S.peerName;
     $("unmuteLive").classList.add("hidden");
-    stream.getVideoTracks()[0].onended = () => stopScreen(true);
+    $("cinemaTitle").textContent = "🎬 Transmitiendo a " + S.peerName;
+    if (!hasAudio) banner("No marcaste «Compartir audio de la pestaña». Si no se escucha, detén y vuelve a compartir marcando el audio.");
+    if (vt) vt.onended = () => stopScreen(true);
     await sendScreenOffer(S.peer);
-    sys("Empezaste a compartir tu pantalla en vivo.");
+    sys("Empezaste a transmitir en vivo para " + S.peerName + ".");
   } catch (e) {
     // user cancelled picker
   }
@@ -1053,9 +1175,30 @@ async function sendScreenOffer(peerId) {
   if (!S.stream) return;
   if (S.pc) { try { S.pc.close(); } catch (e) {} }
   const pc = new RTCPeerConnection(RTC_CFG);
-  S.pc = pc; S.peer = peerId; S.iceQueue = [];
-  S.stream.getTracks().forEach((tr) => pc.addTrack(tr, S.stream));
+  S.pc = pc; S.peer = peerId; S.iceQueue = []; S.iceRestarted = false;
+  S.stream.getTracks().forEach((tr) => {
+    const sender = pc.addTrack(tr, S.stream);
+    if (tr.kind === "video" && sender && sender.getParameters) {
+      try {
+        const p = sender.getParameters();
+        if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+        p.encodings[0].maxBitrate = 2500000;
+        sender.setParameters(p).catch(() => {});
+      } catch (e) {}
+    }
+  });
   pc.onicecandidate = (e) => { if (e.candidate) send({ t: "RtcIce", to: peerId, mode: "screen", candidate: e.candidate }); };
+  pc.oniceconnectionstatechange = () => {
+    const st = pc.iceConnectionState;
+    if (st === "connected" || st === "completed") {
+      const hasAudio = S.stream && S.stream.getAudioTracks().length > 0;
+      $("liveText").textContent = (hasAudio ? "🎬 En vivo con audio → " : "🎬 En vivo (sin audio) → ") + S.peerName;
+    } else if (st === "failed" && !S.iceRestarted) {
+      S.iceRestarted = true;
+      $("liveText").textContent = "🔄 Reconectando transmisión…";
+      try { pc.restartIce(); } catch (e) {}
+    }
+  };
   const offer = await pc.createOffer();
   await pc.setLocalDescription(offer);
   send({ t: "RtcOffer", to: peerId, mode: "screen", sdp: offer });
@@ -1066,17 +1209,28 @@ async function receiveScreenOffer(from, name, sdp) {
   S.active = true; S.host = false; S.peer = from; S.peerName = name; S.iceQueue = [];
   P.kind = "screen";
   $("screen").classList.remove("empty");
+  $("screen").classList.remove("native-video");
+  if (NATIVE) { try { AndroidJuntos.setStreamMode(true); } catch (e) {} }
   const v = document.createElement("video");
-  v.autoplay = true; v.playsInline = true; v.controls = true; v.muted = true;
+  v.autoplay = true; v.playsInline = true; v.muted = true;
+  v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+  const remoteStream = new MediaStream();
+  v.srcObject = remoteStream;
   $("player").innerHTML = ""; $("player").appendChild(v); P.el = v;
   $("liveBar").classList.remove("hidden");
-  $("liveText").textContent = "🖥 Viendo la pantalla de " + name + " en vivo";
+  $("liveText").textContent = "🎬 Viendo la transmisión de " + name;
+  $("cinemaTitle").textContent = "🎬 En vivo con " + name;
   $("unmuteLive").classList.remove("hidden");
+  $("bigUnmute").classList.remove("hidden");
+  $("cinemaUnmute").classList.remove("hidden");
   const pc = new RTCPeerConnection(RTC_CFG);
   S.pc = pc;
   pc.onicecandidate = (e) => { if (e.candidate) send({ t: "RtcIce", to: from, mode: "screen", candidate: e.candidate }); };
   pc.ontrack = (e) => {
-    v.srcObject = e.streams[0] || new MediaStream([e.track]);
+    const tracks = e.streams[0] ? e.streams[0].getTracks() : [e.track];
+    for (const tr of tracks) {
+      if (!remoteStream.getTracks().some((x) => x.id === tr.id)) remoteStream.addTrack(tr);
+    }
     v.play().catch(() => {});
   };
   await pc.setRemoteDescription(new RTCSessionDescription(sdp));
@@ -1084,7 +1238,8 @@ async function receiveScreenOffer(from, name, sdp) {
   const ans = await pc.createAnswer();
   await pc.setLocalDescription(ans);
   send({ t: "RtcAnswer", to: from, mode: "screen", sdp: ans });
-  banner("🖥 " + name + " está compartiendo su pantalla");
+  enterCinema(true);
+  banner("🎬 " + name + " está transmitiendo en vivo");
 }
 
 function stopScreen(notify) {
@@ -1092,6 +1247,7 @@ function stopScreen(notify) {
   if (S.pc) { try { S.pc.close(); } catch (e) {} }
   if (S.stream) S.stream.getTracks().forEach((t) => t.stop());
   S.active = false; S.host = false; S.peer = ""; S.peerName = ""; S.pc = null; S.stream = null; S.iceQueue = [];
+  if (NATIVE) { try { AndroidJuntos.setStreamMode(false); } catch (e) {} }
   if (P.kind === "screen") clearPlayer();
 }
 
@@ -1103,10 +1259,32 @@ function openJitsi() {
 }
 
 // ---------------------------------------------------------------- UI
+let lastNativeStateAt = 0, lastNativeStateKey = "";
+function pushNativeState(force) {
+  if (!NATIVE || !AndroidJuntos.onState) return;
+  const n = nowMs();
+  const names = onlineNames();
+  const partner = !R.up ? "Conectando…" : names.length ? names.join(", ") : "Esperando…";
+  const pos = Math.max(0, Math.round(position(R.play, n)));
+  const key = [partner, R.play.playing, C.active, C.micMuted].join("|");
+  if (!force && key === lastNativeStateKey && n - lastNativeStateAt < 500) return;
+  lastNativeStateKey = key;
+  lastNativeStateAt = n;
+  try {
+    AndroidJuntos.onState(JSON.stringify({
+      partner,
+      playing: !!R.play.playing,
+      pos,
+      callActive: !!C.active,
+      micMuted: !!C.micMuted,
+    }));
+  } catch (e) {}
+}
 function status() {
   $("dot").classList.toggle("on", R.up);
   const names = onlineNames();
   $("partner").textContent = !R.up ? "Conectando…" : names.length ? "💞 " + names.join(", ") : "Esperando a tu pareja…";
+  pushNativeState(false);
 }
 function render() {
   const n = nowMs(), left = countdown(R.play, n), posText = fmt(position(R.play, n));
@@ -1115,22 +1293,47 @@ function render() {
   $("time").textContent = posText;
   $("state").textContent = label; $("state").style.color = color;
   $("toggle").textContent = R.play.playing ? "⏸" : "▶";
+  $("cinemaTime").textContent = posText;
+  $("cinemaToggle").textContent = R.play.playing ? "⏸" : "▶";
   $("mTime").textContent = posText;
   $("mState").textContent = label; $("mState").style.color = color;
   $("mToggle").textContent = R.play.playing ? "⏸ Pausar" : isPhone ? "▶ Empezar juntos" : "▶ Play";
   const cd = $("countdown");
   if (left !== null) { cd.classList.remove("hidden"); $("cdn").textContent = Math.min(3, Math.ceil(left / 1000)); }
   else cd.classList.add("hidden");
+  pushNativeState(false);
 }
 setInterval(() => { if (R.code) { render(); status(); } }, 200);
 
 function scrollLog() { const l = $("log"); l.scrollTop = l.scrollHeight; }
 function sys(text) { const d = document.createElement("div"); d.className = "sys"; d.textContent = text; $("log").appendChild(d); scrollLog(); }
+function addCinemaBubble(who, text, mine) {
+  const feed = $("cinemaFeed");
+  if (!feed || !document.body.classList.contains("cinema")) return;
+  const b = document.createElement("div");
+  b.className = "cbubble" + (mine ? " me" : "");
+  const nameEl = document.createElement("b");
+  nameEl.textContent = who + ":";
+  b.appendChild(nameEl);
+  b.appendChild(document.createTextNode(text));
+  feed.appendChild(b);
+  while (feed.children.length > 5) feed.removeChild(feed.firstChild);
+  setTimeout(() => {
+    b.classList.add("fade");
+    setTimeout(() => b.remove(), 480);
+  }, 9000);
+}
 function addMsg(who, text, mine) {
-  if (NATIVE && !mine) { try { AndroidJuntos.toast(who + ": " + text); } catch (e) {} }
+  if (NATIVE) {
+    try {
+      if (AndroidJuntos.onChat) AndroidJuntos.onChat(String(who || ""), String(text || ""), !!mine);
+      else if (!mine) AndroidJuntos.toast(who + ": " + text);
+    } catch (e) {}
+  }
   const d = document.createElement("div"); d.className = "msg" + (mine ? " me" : "");
   if (!mine) { const b = document.createElement("b"); b.textContent = who; d.appendChild(b); }
   d.appendChild(document.createTextNode(text)); $("log").appendChild(d); scrollLog();
+  addCinemaBubble(who, text, mine);
 }
 function linkButton(text, url, cls) { const a = document.createElement("a"); a.className = "btn " + (cls || "violet"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = text; return a; }
 function invite(who, link) {
@@ -1171,6 +1374,7 @@ function buzz(strong) { if (navigator.vibrate) navigator.vibrate(strong ? [120, 
 const REACTIONS = ["❤", "😂", "😮", "😭", "🔥", "👏", "🍿"];
 function floatEmoji(e) {
   if (!REACTIONS.includes(e)) return;
+  if (NATIVE && AndroidJuntos.onReact) { try { AndroidJuntos.onReact(e); } catch (err) {} }
   const s = document.createElement("span"); s.className = "float"; s.textContent = e; s.style.left = 10 + Math.random() * 75 + "%";
   $("fx").appendChild(s); setTimeout(() => s.remove(), 2400);
 }
@@ -1178,6 +1382,9 @@ for (const e of REACTIONS) {
   const b = document.createElement("button"); b.textContent = e;
   b.onclick = () => { send({ t: "React", emoji: e }); floatEmoji(e); };
   $("reactions").appendChild(b);
+  const cb = document.createElement("button"); cb.textContent = e;
+  cb.onclick = () => { send({ t: "React", emoji: e }); floatEmoji(e); bumpCinemaHud(); };
+  $("cinemaReacts").appendChild(cb);
 }
 for (const [name, url, color] of SERVICES) {
   const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = name; a.style.background = color;
@@ -1192,9 +1399,10 @@ for (const [name, url, color] of SERVICES) {
   $("services").appendChild(a);
 }
 
-// Show "Compartir pantalla" only on browsers that support it (desktop Chrome/Edge/Firefox/Safari)
+// Show "Transmitir Netflix / Pestaña" only on browsers that support it (desktop Chrome/Edge/Firefox/Safari)
 if (navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === "function") {
   $("shareScreenBtn").classList.remove("hidden");
+  $("hostTip").classList.remove("hidden");
 }
 
 function doToggle() { beep(); const n = nowMs(), p = position(R.play, n); R.play.playing ? setPlay(false, p, n, "pausó") : setPlay(true, p, n, "le dio play"); reconcile(); }
@@ -1305,8 +1513,85 @@ $("link").addEventListener("keydown", (e) => { if (e.key === "Enter") $("share")
 $("tryDemo").onclick = () => { load("https://www.youtube.com/watch?v=aqz-KE-bpKQ", true, "Big Buck Bunny (Demo)"); };
 $("closePlayer").onclick = () => clearPlayer();
 $("shareScreenBtn").onclick = startScreenShare;
+function unmuteStreamVideo() {
+  if (P.el) { P.el.muted = false; P.el.play().catch(() => {}); }
+  $("unmuteLive").classList.add("hidden");
+  $("bigUnmute").classList.add("hidden");
+  $("cinemaUnmute").classList.add("hidden");
+}
 $("stopLive").onclick = () => { if (S.active) stopScreen(true); else clearPlayer(); };
-$("unmuteLive").onclick = () => { if (P.el) { P.el.muted = false; P.el.play().catch(() => {}); } $("unmuteLive").classList.add("hidden"); };
+$("unmuteLive").onclick = unmuteStreamVideo;
+$("bigUnmute").onclick = unmuteStreamVideo;
+$("cinemaUnmute").onclick = unmuteStreamVideo;
+
+let cinemaQuietTimer = null;
+function bumpCinemaHud() {
+  const hud = $("cinemaHud");
+  if (!hud || !document.body.classList.contains("cinema")) return;
+  hud.classList.remove("quiet");
+  clearTimeout(cinemaQuietTimer);
+  if (document.activeElement === $("cinemaMsg")) return;
+  cinemaQuietTimer = setTimeout(() => {
+    if (document.body.classList.contains("cinema") && document.activeElement !== $("cinemaMsg")) {
+      hud.classList.add("quiet");
+    }
+  }, 4500);
+}
+function enterCinema(on) {
+  document.body.classList.toggle("cinema", !!on);
+  if (on) {
+    const syncAllowed = ["yt", "video", "vimeo"].includes(P.kind);
+    $("cinemaSyncRow").classList.toggle("hidden", !syncAllowed);
+    if (P.kind !== "screen") $("cinemaTitle").textContent = P.title ? "🎬 " + P.title : "🎬 Viendo juntos";
+    bumpCinemaHud();
+  } else {
+    clearTimeout(cinemaQuietTimer);
+    $("cinemaHud").classList.remove("quiet");
+    if (document.fullscreenElement && document.exitFullscreen) { try { document.exitFullscreen().catch(() => {}); } catch (e) {} }
+  }
+}
+$("cinemaBtn").onclick = () => enterCinema(true);
+$("liveCinemaBtn").onclick = () => enterCinema(true);
+$("cinemaExit").onclick = () => enterCinema(false);
+$("cinemaMicBtn").onclick = () => {
+  if (C.active) $("muteMic").click();
+  else startCall(false);
+  bumpCinemaHud();
+};
+$("cinemaChatToggle").onclick = () => {
+  const off = $("cinemaFeed").classList.toggle("off");
+  $("cinemaChatToggle").style.opacity = off ? "0.5" : "1";
+  bumpCinemaHud();
+};
+$("cinemaFsBtn").onclick = () => {
+  const el = $("stage");
+  if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); }
+  else if (el.requestFullscreen) { el.requestFullscreen().catch(() => {}); }
+  else if (P.el && P.el.webkitEnterFullscreen) { try { P.el.webkitEnterFullscreen(); } catch (e) {} }
+  bumpCinemaHud();
+};
+$("cinemaBack").onclick = () => { doBack(); bumpCinemaHud(); };
+$("cinemaToggle").onclick = () => { doToggle(); bumpCinemaHud(); };
+$("cinemaFwd").onclick = () => { doFwd(); bumpCinemaHud(); };
+function sendCinemaChat() {
+  const t = $("cinemaMsg").value.trim();
+  if (!t) return;
+  send({ t: "Chat", text: t });
+  addMsg(R.name, t, true);
+  $("cinemaMsg").value = "";
+  bumpCinemaHud();
+}
+$("cinemaSend").onclick = sendCinemaChat;
+$("cinemaMsg").addEventListener("keydown", (e) => { if (e.key === "Enter") sendCinemaChat(); });
+$("cinemaMsg").addEventListener("focus", () => { clearTimeout(cinemaQuietTimer); $("cinemaHud").classList.remove("quiet"); });
+$("cinemaMsg").addEventListener("blur", () => bumpCinemaHud());
+$("screen").addEventListener("click", (e) => {
+  if (!document.body.classList.contains("cinema")) return;
+  if (e.target.closest("#cinemaTop, #cinemaBottom, #bigUnmute")) return;
+  const hud = $("cinemaHud");
+  if (hud.classList.contains("quiet")) bumpCinemaHud();
+  else { clearTimeout(cinemaQuietTimer); hud.classList.add("quiet"); }
+});
 
 const firstUrl = (s) => ((s || "").match(/https?:\/\/[^\s]+/) || [])[0] || "";
 $("paste").onclick = async () => {
@@ -1398,6 +1683,29 @@ window.juntosNative = {
     if (m.url) P.nUrl = m.url;
     if (m.t !== "tick") userAction(m.t);
   },
+  sendChat(text) {
+    const t = String(text || "").trim();
+    if (!t || !R.code) return;
+    send({ t: "Chat", text: t });
+    addMsg(R.name, t, true);
+  },
+  sendReact(emoji) {
+    if (!REACTIONS.includes(emoji) || !R.code) return;
+    send({ t: "React", emoji });
+    floatEmoji(emoji);
+  },
+  togglePlay() { if (R.code) doToggle(); },
+  seekDelta(ms) {
+    if (!R.code) return;
+    const n = nowMs();
+    setPlay(R.play.playing, position(R.play, n) + Number(ms || 0), n, Number(ms) < 0 ? "retrocedió" : "adelantó");
+    reconcile();
+  },
+  toggleMic() {
+    if (!R.code) return;
+    if (C.active) $("muteMic").click();
+    else startCall(false);
+  },
 };
 if (NATIVE) {
   R.ext = true; document.body.classList.add("native");
@@ -1409,6 +1717,7 @@ function extOpen(url) {
   if (NATIVE) { load(url, false); return; }
   extJoin(); window.postMessage({ __juntosPage: "open", url }, "*");
 }
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
 function extUI() {
   if (!NATIVE && !isPhone) {
     const apk = new URL("juntos.apk", location.href.split("#")[0]).href;
@@ -1419,7 +1728,13 @@ function extUI() {
     $("apkWa").href = "https://wa.me/?text=" + encodeURIComponent("Descarga la app Juntos en tu tablet Android: " + apk);
     $("apkCopy").onclick = () => { navigator.clipboard.writeText(apk).then(() => banner("Enlace copiado"), () => {}); };
   }
-  if (NATIVE) $("extOn").innerHTML = "✅ <b>App Juntos.</b> Toca un servicio: se abre arriba con tu cuenta y play, pausa y adelantar se copian solos con tu pareja.";
+  if (NATIVE) {
+    const needOv = AndroidJuntos.hasOverlay && !AndroidJuntos.hasOverlay();
+    $("extOn").innerHTML = "✅ <b>App Juntos (estilo Rave).</b> Toca un servicio: Netflix, Prime, Disney+ y Max se abren con tu cuenta, se sincronizan solos y <b>Juntos flota encima</b> con el chat, reacciones y llamada."
+      + (needOv ? '<div style="margin-top:8px"><button id="askOvBtn" class="pink" style="width:100%">💬 Activar barra flotante sobre Netflix</button></div>' : "");
+    const ovBtn = $("askOvBtn");
+    if (ovBtn) ovBtn.onclick = () => { try { AndroidJuntos.requestOverlay(); } catch (e) {} };
+  }
   $("extOn").classList.toggle("hidden", !R.ext);
   $("extOff").classList.toggle("hidden", R.ext || isPhone);
   const ua = navigator.userAgent;
@@ -1428,6 +1743,10 @@ function extUI() {
   else {
     document.body.classList.add("tablet");
     if (/Android/i.test(navigator.userAgent)) { $("getApp").classList.remove("hidden"); }
+    if (isIOS) {
+      $("tabletSteps").innerHTML = '<div class="tstep"><span>1</span><div><b>Opción 1 (todo dentro de Juntos, como Rave):</b> tu pareja abre Netflix en su PC y toca <b>🎬 Transmitir Netflix / Pestaña</b>. Aparecerá aquí arriba en Modo Cine con chat, reacciones y voz.</div></div>'
+        + '<div class="tstep"><span>2</span><div><b>Opción 2 (cada uno con su cuenta en iPad/iPhone):</b> abre el mismo episodio en tu app de Netflix (en iPad usa Split View al lado de Juntos) y usa <b>▶ Empezar juntos (3-2-1)</b> abajo.</div></div>';
+    }
     $("tabletSteps").classList.remove("hidden");
     $("openManualBtn").classList.add("hidden");
     $("manualSync").classList.remove("hidden");
@@ -1442,7 +1761,7 @@ window.addEventListener("message", (e) => {
 extUI();
 window.postMessage({ __juntosPage: "ping" }, "*");
 $("streamingDrawer").querySelector("summary").textContent = NATIVE
-  ? "🎬 Netflix, Prime Video, Disney+, Max… (se abren arriba, sincronizados)"
+  ? "🎬 Netflix, Prime Video, Disney+, Max… (en su app, sincronizados)"
   : isPhone
   ? "🎬 Ver Netflix, Prime, Disney+, Max… juntos"
   : "🎬 Netflix, Prime Video, Disney+, Max… (en la compu, sincronizados solos)";
@@ -1478,6 +1797,10 @@ const query = new URLSearchParams(location.search);
 const sharedUrl = firstUrl(query.get("url") || "") || firstUrl(query.get("text") || "");
 if (params.get("c") && $("name").value) enter();
 else if (sharedUrl && $("name").value && localStorage.getItem("juntos-code")) enter(localStorage.getItem("juntos-code"));
+if (params.get("host") === "1" && R.code) {
+  $("shareScreenBtn").classList.add("highlight");
+  banner("Listo: toca «🎬 Transmitir Netflix / Pestaña» para enviar la película al iPhone/iPad.");
+}
 if (sharedUrl && R.code) {
   history.replaceState(null, "", location.pathname + "#c=" + R.code);
   $("link").value = sharedUrl;
