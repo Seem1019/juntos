@@ -252,6 +252,7 @@
           <div id="state" class="muted">EN PAUSA</div>
         </div>
         <button id="resync" title="Volver a sincronizar ahora">🔄</button>
+        <button id="fullBtn" class="hidden" title="Pantalla completa">⛶</button>
         <button id="closePlayer" title="Elegir otro video">✕</button>
       </div>
 
@@ -267,11 +268,20 @@
 
         <div id="getApp" class="extbox ok hidden" style="margin:10px 0">
           <b>📲 Mejor con la app Juntos para Android</b> (tablet o celular): Netflix, Prime, Disney+ y los demás se abren <b>dentro de la app</b> con tu cuenta y se sincronizan solos, como en la compu.
-          <ol>
+          <ol id="getAppHere">
             <li><a class="btn pink" href="juntos.apk" download>⬇ Descargar app Juntos</a></li>
             <li>Ábrela desde las descargas. Si Android pregunta, permite «instalar apps de este origen».</li>
             <li>Abre Juntos y entra con el mismo código de sala.</li>
           </ol>
+          <div id="getAppSend" class="hidden">
+            <div style="margin:6px 0">Ábrelo <b>en la tablet o el celular Android</b> con este enlace (se descarga la app):</div>
+            <div class="row" style="flex-wrap:wrap;gap:8px">
+              <code id="apkLink" style="flex:1 1 260px;background:#0c0a13;padding:8px 10px;border-radius:10px;word-break:break-all"></code>
+              <button id="apkCopy">📋 Copiar</button>
+              <a class="btn" id="apkWa" target="_blank" rel="noopener" style="background:#25d366;display:flex;align-items:center;justify-content:center;font-weight:700">WhatsApp</a>
+            </div>
+            <div class="small muted" style="margin-top:6px">En la tablet: toca el enlace → descarga → abre el archivo → permite «instalar apps de este origen» → abre Juntos y entra con el código <b id="apkCode"></b>. (Solo Android; en iPad no se puede.)</div>
+          </div>
         </div>
     <div class="card hidden" id="watching"></div>
 
@@ -1117,6 +1127,7 @@ setInterval(() => { if (R.code) { render(); status(); } }, 200);
 function scrollLog() { const l = $("log"); l.scrollTop = l.scrollHeight; }
 function sys(text) { const d = document.createElement("div"); d.className = "sys"; d.textContent = text; $("log").appendChild(d); scrollLog(); }
 function addMsg(who, text, mine) {
+  if (NATIVE && !mine) { try { AndroidJuntos.toast(who + ": " + text); } catch (e) {} }
   const d = document.createElement("div"); d.className = "msg" + (mine ? " me" : "");
   if (!mine) { const b = document.createElement("b"); b.textContent = who; d.appendChild(b); }
   d.appendChild(document.createTextNode(text)); $("log").appendChild(d); scrollLog();
@@ -1138,7 +1149,7 @@ function showWatching(who, what, service, url) {
   sys(who + " eligió " + what + ".");
 }
 let bannerTimer = null;
-function banner(text) { const b = $("banner"); b.textContent = text; b.classList.remove("hidden"); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.add("hidden"), 4500); }
+function banner(text) { if (NATIVE) { try { AndroidJuntos.toast(text); } catch (e) {} } const b = $("banner"); b.textContent = text; b.classList.remove("hidden"); clearTimeout(bannerTimer); bannerTimer = setTimeout(() => b.classList.add("hidden"), 4500); }
 function alertManual(name, msg) {
   if (R.ext) return;
   if (msg.action.includes("3-2-1")) return;
@@ -1388,13 +1399,26 @@ window.juntosNative = {
     if (m.t !== "tick") userAction(m.t);
   },
 };
-if (NATIVE) { R.ext = true; document.body.classList.add("native"); }
+if (NATIVE) {
+  R.ext = true; document.body.classList.add("native");
+  $("fullBtn").classList.remove("hidden");
+  $("fullBtn").onclick = () => { try { AndroidJuntos.showRoom(false); } catch (e) {} };
+}
 function extJoin() { if (NATIVE) return; if (R.ext && R.code && R.name) window.postMessage({ __juntosPage: "join", code: R.code, name: R.name }, "*"); }
 function extOpen(url) {
   if (NATIVE) { load(url, false); return; }
   extJoin(); window.postMessage({ __juntosPage: "open", url }, "*");
 }
 function extUI() {
+  if (!NATIVE && !isPhone) {
+    const apk = new URL("juntos.apk", location.href.split("#")[0]).href;
+    $("getApp").classList.remove("hidden");
+    $("getAppHere").classList.add("hidden");
+    $("getAppSend").classList.remove("hidden");
+    $("apkLink").textContent = apk;
+    $("apkWa").href = "https://wa.me/?text=" + encodeURIComponent("Descarga la app Juntos en tu tablet Android: " + apk);
+    $("apkCopy").onclick = () => { navigator.clipboard.writeText(apk).then(() => banner("Enlace copiado"), () => {}); };
+  }
   if (NATIVE) $("extOn").innerHTML = "✅ <b>App Juntos.</b> Toca un servicio: se abre arriba con tu cuenta y play, pausa y adelantar se copian solos con tu pareja.";
   $("extOn").classList.toggle("hidden", !R.ext);
   $("extOff").classList.toggle("hidden", R.ext || isPhone);
@@ -1433,7 +1457,7 @@ function enter(codeOverride) {
   R.topic = "juntos-rave/v1/" + hex(sha256(te.encode("juntos-topic-v1:" + code)).subarray(0, 12));
   R.peers = {}; R.maxSeq = 0; R.play = { playing: false, pos: 0, at: nowMs(), seq: 0 };
   $("log").textContent = ""; $("watching").classList.add("hidden"); if (!isPhone) $("manualSync").classList.add("hidden"); $("streamingDrawer").open = false;
-  $("roomcode").textContent = "Sala " + pretty(code);
+  $("roomcode").textContent = "Sala " + pretty(code); $("apkCode").textContent = pretty(code);
   $("join").classList.add("hidden"); $("room").classList.remove("hidden");
   history.replaceState(null, "", "#c=" + code);
   sys("Entraste a la sala " + pretty(code) + ". Toca 📋 arriba para copiar el enlace y enviárselo a tu pareja.");
